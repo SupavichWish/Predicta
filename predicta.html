@@ -1,0 +1,631 @@
+<title>Predicta</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Predicta by Nexora Technologies analyses market trends and turns them into clear business suggestions for small digital businesses.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout concept: "signal → forecast → action". The page reads left to right like the logo's arrow:
+   a live forecast console in the hero, then the signals Predicta reads, how a suggestion is built, and who makes it. */
+:root {
+  --bg: #f6f5fb;
+  --surface: #ffffff;
+  --ink: #1a1442;
+  --muted: #5d5878;
+  --line: #e3e0f2;
+  --violet: #5b4bd6;
+  --lilac: #9c8ff2;
+  --wash: #eeebfd;
+  --up: #17895c;
+  --cone: rgba(91, 75, 214, 0.14);
+  --night: #08071a;
+  --night-ink: #efedff;
+  --night-muted: #a7a2c9;
+  --shadow: 0 1px 2px rgba(26, 20, 66, .05), 0 12px 32px -12px rgba(26, 20, 66, .18);
+  --f-display: "Lexend", "Segoe UI", system-ui, sans-serif;
+  --f-body: "DM Sans", "Segoe UI", system-ui, sans-serif;
+  --f-mono: "IBM Plex Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+  --wordmark-filter: none;
+}
+/* Light mode only: the page keeps this palette whatever the viewer's theme. */
+:root { color-scheme: light; }
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+body {
+  background: var(--bg); color: var(--ink);
+  font-family: var(--f-body); font-size: 1.0625rem; line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+body::before {
+  content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px);
+  z-index: 10; background: var(--bg);
+}
+h1, h2, h3 { font-family: var(--f-display); line-height: 1.12; margin: 0; text-wrap: balance; letter-spacing: -0.02em; }
+p { margin: 0; }
+a { color: var(--violet); }
+:focus-visible { outline: 2px solid var(--violet); outline-offset: 3px; border-radius: 6px; }
+
+.wrap {
+  width: 100%; max-width: 1160px; margin-inline: auto;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+@media (min-width: 720px) { .wrap { padding-left: max(32px, env(safe-area-inset-left, 0px)); padding-right: max(32px, env(safe-area-inset-right, 0px)); } }
+
+.eyebrow {
+  font-family: var(--f-mono); font-size: .75rem; letter-spacing: .12em; text-transform: uppercase;
+  color: var(--violet); font-weight: 500;
+}
+
+/* ---------- Nav ---------- */
+.nav {
+  position: sticky; top: env(safe-area-inset-top, 0px); z-index: 9;
+  background: color-mix(in srgb, var(--bg) 86%, transparent);
+  backdrop-filter: saturate(1.4) blur(12px); -webkit-backdrop-filter: saturate(1.4) blur(12px);
+  border-bottom: 1px solid var(--line);
+}
+.nav .wrap { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-block: 12px; }
+.brand { display: flex; align-items: center; gap: 10px; text-decoration: none; }
+.brand .mark { height: 34px; width: auto; }
+.brand .word { height: 22px; width: auto; filter: var(--wordmark-filter); margin-top: 4px; }
+.nav-links { display: flex; align-items: center; gap: 28px; }
+.nav-links a { color: var(--muted); text-decoration: none; font-size: .9375rem; font-weight: 500; }
+.nav-links a:hover { color: var(--ink); }
+.by { font-family: var(--f-mono); font-size: .75rem; color: var(--muted); letter-spacing: .04em; }
+@media (max-width: 860px) { .nav-links a:not(.keep) { display: none; } }
+@media (max-width: 420px) { .by { display: none; } }
+
+/* ---------- Hero ---------- */
+.hero { padding-block: clamp(48px, 8vw, 96px) clamp(56px, 8vw, 104px); }
+.hero .wrap { display: grid; gap: clamp(40px, 5vw, 64px); align-items: center; }
+@media (min-width: 980px) { .hero .wrap { grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr); } }
+.hero-copy { display: grid; gap: 24px; min-width: 0; }
+.hero h1 { font-size: clamp(2.4rem, 5.6vw, 4.1rem); font-weight: 600; }
+.hero h1 em { font-style: normal; color: var(--violet); }
+.lede { font-size: clamp(1.08rem, 1.6vw, 1.25rem); color: var(--muted); max-width: 34em; }
+.cta-row { display: flex; flex-wrap: wrap; gap: 12px; padding-top: 4px; }
+.btn {
+  display: inline-flex; align-items: center; gap: 10px; padding: 13px 22px; border-radius: 999px;
+  font-family: var(--f-display); font-weight: 500; font-size: 1rem; text-decoration: none;
+  transition: transform .15s ease, background .15s ease;
+}
+.btn-primary { background: var(--ink); color: var(--bg); }
+.btn-primary:hover { transform: translateX(3px); }
+.btn-ghost { color: var(--ink); border: 1px solid var(--line); background: var(--surface); }
+.btn-ghost:hover { border-color: var(--lilac); }
+.arrow { width: 0; height: 0; border-top: 5px solid transparent; border-bottom: 5px solid transparent; border-left: 8px solid currentColor; }
+.hero-note { font-size: .9rem; color: var(--muted); display: flex; align-items: center; gap: 10px; }
+.hero-note .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--up); box-shadow: 0 0 0 4px color-mix(in srgb, var(--up) 20%, transparent); flex: none; }
+
+/* ---------- Console ---------- */
+.console {
+  background: var(--surface); border: 1px solid var(--line); border-radius: 20px;
+  box-shadow: var(--shadow); overflow: hidden; min-width: 0;
+}
+.console-head {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 14px 18px; border-bottom: 1px solid var(--line);
+}
+.console-title { font-family: var(--f-mono); font-size: .75rem; color: var(--muted); letter-spacing: .06em; text-transform: uppercase; }
+.sample-tag { font-family: var(--f-mono); font-size: .6875rem; padding: 3px 8px; border-radius: 6px; background: var(--wash); color: var(--violet); letter-spacing: .04em; }
+.tabs { display: flex; gap: 4px; padding: 10px 12px 0; overflow-x: auto; border-bottom: 1px solid var(--line); }
+.tab {
+  appearance: none; border: 0; background: none; cursor: pointer; white-space: nowrap;
+  font: 500 .9rem var(--f-body); color: var(--muted); padding: 8px 12px 12px; border-bottom: 2px solid transparent;
+}
+.tab[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--violet); }
+.tab:hover { color: var(--ink); }
+.console-body { padding: 18px; display: grid; gap: 16px; }
+.kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.kpi { display: grid; gap: 2px; min-width: 0; }
+.kpi .k { font-family: var(--f-mono); font-size: .6875rem; color: var(--muted); letter-spacing: .05em; text-transform: uppercase; }
+.kpi .v { font-family: var(--f-display); font-weight: 600; font-size: 1.25rem; font-variant-numeric: tabular-nums; }
+.kpi .s { font-size: .8125rem; color: var(--muted); }
+.kpi .v.up { color: var(--up); }
+.chart-box { overflow-x: auto; }
+.chart { display: block; width: 100%; min-width: 360px; height: auto; }
+.chart text { font-family: var(--f-mono); font-size: 10.5px; fill: var(--muted); }
+.chart .grid { stroke: var(--line); stroke-width: 1; }
+.chart .hist { fill: none; stroke: var(--violet); stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
+.chart .fc { fill: none; stroke: var(--violet); stroke-width: 2.5; stroke-dasharray: 5 5; stroke-linecap: round; }
+.chart .cone { fill: var(--cone); stroke: none; }
+.chart .now { stroke: var(--muted); stroke-width: 1; stroke-dasharray: 2 3; }
+.chart .end { fill: var(--surface); stroke: var(--violet); stroke-width: 2.5; }
+.chart .peak { fill: var(--violet); stroke: none; }
+.chart .lbl-now { fill: var(--ink); font-weight: 500; }
+.legend { display: flex; flex-wrap: wrap; gap: 16px; font-size: .8125rem; color: var(--muted); }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.sw { display: inline-block; width: 18px; height: 0; border-top: 2.5px solid var(--violet); }
+.sw.dash { border-top-style: dashed; }
+.sw.band { height: 10px; border: 0; background: var(--cone); border-radius: 2px; }
+
+.insight {
+  display: grid; gap: 10px; padding: 16px; border-radius: 14px;
+  background: var(--wash); border: 1px solid color-mix(in srgb, var(--violet) 22%, transparent);
+}
+.insight-top { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; justify-content: space-between; }
+.insight h3 { font-size: 1.06rem; font-weight: 600; letter-spacing: -0.01em; }
+.conf { font-family: var(--f-mono); font-size: .6875rem; letter-spacing: .05em; text-transform: uppercase; color: var(--violet); display: inline-flex; gap: 6px; align-items: center; }
+.bars { display: inline-flex; gap: 2px; align-items: flex-end; }
+.bars i { width: 4px; background: var(--violet); border-radius: 1px; opacity: .3; }
+.bars i:nth-child(1) { height: 6px; } .bars i:nth-child(2) { height: 9px; } .bars i:nth-child(3) { height: 12px; }
+.bars i.on { opacity: 1; }
+.insight p { font-size: .95rem; color: var(--muted); }
+.insight .do { color: var(--ink); font-size: .95rem; }
+.insight .do b { font-weight: 600; }
+.impact { font-family: var(--f-mono); font-size: .8125rem; color: var(--up); font-weight: 500; }
+
+/* ---------- Sections ---------- */
+section { padding-block: clamp(64px, 9vw, 112px); }
+.sec-head { display: grid; gap: 14px; max-width: 46rem; margin-bottom: clamp(32px, 5vw, 56px); }
+.sec-head h2 { font-size: clamp(1.9rem, 3.8vw, 2.75rem); font-weight: 600; }
+.sec-head p { color: var(--muted); font-size: 1.125rem; max-width: 38em; }
+.band { background: var(--surface); border-block: 1px solid var(--line); }
+
+/* Signals */
+.signals { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 0; border-top: 1px solid var(--line); }
+.signal { display: grid; gap: 8px; padding: 26px 24px 28px 0; border-bottom: 1px solid var(--line); min-width: 0; }
+.signal h3 { font-size: 1.2rem; font-weight: 600; }
+.signal p { color: var(--muted); font-size: .98rem; }
+.unit { font-family: var(--f-mono); font-size: .75rem; color: var(--violet); letter-spacing: .02em; }
+.sig-ico { width: 40px; height: 40px; border-radius: 12px; background: var(--wash); display: grid; place-items: center; color: var(--violet); margin-bottom: 6px; }
+.sig-ico svg { width: 22px; height: 22px; }
+
+/* Steps */
+.steps { display: grid; gap: 20px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); counter-reset: step; }
+.step { position: relative; display: grid; gap: 10px; align-content: start; padding-top: 28px; border-top: 2px solid var(--line); min-width: 0; }
+.step::before {
+  counter-increment: step; content: "Step " counter(step);
+  font-family: var(--f-mono); font-size: .75rem; letter-spacing: .1em; text-transform: uppercase; color: var(--violet);
+}
+.step.active { border-top-color: var(--violet); }
+.step h3 { font-size: 1.35rem; font-weight: 600; }
+.step p { color: var(--muted); }
+.step ul { margin: 6px 0 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 8px; }
+.step li { font-size: .8125rem; font-family: var(--f-mono); padding: 4px 10px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); background: var(--surface); }
+
+/* Anatomy */
+.anatomy { display: grid; gap: 40px; align-items: start; }
+@media (min-width: 960px) { .anatomy { grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 64px; } }
+.brief {
+  background: var(--bg); border: 1px solid var(--line); border-radius: 18px; overflow: hidden; min-width: 0;
+}
+.brief-head { padding: 16px 20px; border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; align-items: baseline; }
+.brief-head b { font-family: var(--f-display); font-weight: 600; font-size: 1.05rem; }
+.brief-head span { font-family: var(--f-mono); font-size: .75rem; color: var(--muted); }
+.brief-row { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 16px; padding: 16px 20px; border-bottom: 1px solid var(--line); }
+.brief-row:last-child { border-bottom: 0; }
+.brief-row .lab { font-family: var(--f-mono); font-size: .75rem; letter-spacing: .06em; text-transform: uppercase; color: var(--violet); padding-top: 3px; }
+.brief-row .val { font-size: .98rem; min-width: 0; }
+.brief-row .val small { display: block; color: var(--muted); font-size: .875rem; margin-top: 2px; }
+@media (max-width: 480px) { .brief-row { grid-template-columns: minmax(0, 1fr); gap: 4px; } }
+.parts { display: grid; gap: 22px; }
+.part { display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 14px; }
+.part .tick { width: 28px; height: 28px; border-radius: 50%; border: 1.5px solid var(--violet); display: grid; place-items: center; color: var(--violet); }
+.part .tick svg { width: 14px; height: 14px; }
+.part h3 { font-size: 1.1rem; font-weight: 600; margin-bottom: 4px; }
+.part p { color: var(--muted); font-size: .98rem; }
+
+/* Audience */
+.aud { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); }
+.aud-item { padding: 22px; border-radius: 16px; background: var(--surface); border: 1px solid var(--line); display: grid; gap: 8px; align-content: start; }
+.aud-item h3 { font-size: 1.1rem; font-weight: 600; }
+.aud-item p { color: var(--muted); font-size: .95rem; }
+.aud-item .q { font-family: var(--f-mono); font-size: .78rem; color: var(--violet); line-height: 1.5; }
+
+/* Team */
+.team { display: grid; gap: 20px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); }
+.person { display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: 20px; align-items: center; padding: 24px; border-radius: 18px; background: var(--bg); border: 1px solid var(--line); }
+.avatar {
+  width: 72px; height: 72px; border-radius: 22px 22px 22px 6px; display: grid; place-items: center;
+  font-family: var(--f-display); font-weight: 600; font-size: 1.6rem; color: #fff;
+  background: linear-gradient(145deg, #a99df6, #5b4bd6 70%);
+}
+.person h3 { font-size: 1.2rem; font-weight: 600; }
+.person .nick { color: var(--violet); }
+.person .role { font-family: var(--f-mono); font-size: .75rem; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin-top: 6px; }
+
+/* Nexora band: always dark, to match the Nexora brand mark */
+.nexora { background: var(--night); color: var(--night-ink); }
+.nexora .wrap { display: grid; gap: 40px; align-items: center; }
+@media (min-width: 900px) { .nexora .wrap { grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: 72px; } }
+.nexora img { width: min(300px, 80%); height: auto; }
+.nexora .eyebrow { color: #b4a9ff; }
+.nexora h2 { font-size: clamp(1.7rem, 3.2vw, 2.4rem); font-weight: 600; margin: 12px 0 16px; }
+.nexora p { color: var(--night-muted); max-width: 36em; }
+
+/* Closing */
+.closing .wrap { display: grid; gap: 24px; justify-items: start; }
+.closing h2 { font-size: clamp(2rem, 4.6vw, 3.4rem); font-weight: 600; max-width: 16em; }
+.closing p { color: var(--muted); font-size: 1.125rem; max-width: 36em; }
+
+footer { border-top: 1px solid var(--line); }
+footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px 24px; padding-block: 28px; font-size: .875rem; color: var(--muted); }
+footer .brand .mark { height: 26px; }
+footer .brand .word { height: 17px; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .chart .hist.draw, .chart .fc.draw { animation: draw .9s ease-out both; }
+  .chart .cone.draw { animation: fade .9s ease-out both; }
+  .insight.swap { animation: rise .4s ease-out both; }
+}
+@keyframes draw { from { stroke-dashoffset: var(--len); } to { stroke-dashoffset: 0; } }
+@keyframes fade { from { opacity: .2; } to { opacity: 1; } }
+@keyframes rise { from { opacity: .4; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+</style>
+
+<header class="nav">
+  <div class="wrap">
+    <a class="brand" href="#top" aria-label="Predicta home">
+      <img class="mark" src="assets/predicta-mark.png" alt="">
+      <img class="word" src="assets/predicta-wordmark.png" alt="Predicta">
+    </a>
+    <nav class="nav-links" aria-label="Main">
+      <a href="#signals">What it reads</a>
+      <a href="#how">How it works</a>
+      <a href="#insight">Insights</a>
+      <a href="#team">Team</a>
+      <span class="by">by Nexora Technologies</span>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+  <!-- Hero -->
+  <div class="hero">
+    <div class="wrap">
+      <div class="hero-copy">
+        <span class="eyebrow">Market intelligence for small digital businesses</span>
+        <h1>Know what your market wants <em>before it peaks.</em></h1>
+        <p class="lede">Predicta follows search demand, competitor prices, social buzz and your own sales, spots the patterns that matter, and tells you what to do about them this week.</p>
+        <div class="cta-row">
+          <a class="btn btn-primary" href="#insight">See how an insight works <span class="arrow" aria-hidden="true"></span></a>
+          <a class="btn btn-ghost" href="#how">How Predicta works</a>
+        </div>
+        <p class="hero-note"><span class="dot" aria-hidden="true"></span>Built for online shops, creators, course makers and indie apps.</p>
+      </div>
+
+      <div class="console" aria-label="Example Predicta forecast">
+        <div class="console-head">
+          <span class="console-title">Weekly forecast</span>
+          <span class="sample-tag">Sample data</span>
+        </div>
+        <div class="tabs" role="tablist" aria-label="Example businesses">
+          <button class="tab" role="tab" id="tab-0" aria-selected="true" aria-controls="panel" data-i="0">Planner template shop</button>
+          <button class="tab" role="tab" id="tab-1" aria-selected="false" aria-controls="panel" data-i="1" tabindex="-1">Online course</button>
+          <button class="tab" role="tab" id="tab-2" aria-selected="false" aria-controls="panel" data-i="2" tabindex="-1">Habit-tracker app</button>
+        </div>
+        <div class="console-body" id="panel" role="tabpanel" aria-labelledby="tab-0">
+          <div class="kpis" id="kpis"></div>
+          <div class="chart-box"><svg class="chart" id="chart" viewBox="0 0 560 230" role="img" aria-label=""></svg></div>
+          <div class="legend">
+            <span><i class="sw"></i>Last 12 weeks</span>
+            <span><i class="sw dash"></i>Predicta forecast</span>
+            <span><i class="sw band"></i>Likely range</span>
+          </div>
+          <div class="insight" id="insight"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Signals -->
+  <section class="band" id="signals">
+    <div class="wrap">
+      <div class="sec-head">
+        <span class="eyebrow">What Predicta reads</span>
+        <h2>Six signals, read together</h2>
+        <p>One number rarely tells you much. Predicta lines up outside market signals with what is happening in your own business, so a trend only becomes a suggestion when the evidence agrees.</p>
+      </div>
+      <div class="signals">
+        <div class="signal">
+          <div class="sig-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M20 20l-4.8-4.8"/></svg></div>
+          <h3>Search demand</h3>
+          <p>How often people look for the things you sell, and whether that interest is rising, flat or fading.</p>
+          <span class="unit">Interest index 0–100 · weekly</span>
+        </div>
+        <div class="signal">
+          <div class="sig-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12l9-9h8v8l-9 9z"/><circle cx="16" cy="8" r="1.5"/></svg></div>
+          <h3>Competitor pricing</h3>
+          <p>What similar products cost right now, where your price sits in that range, and who just changed theirs.</p>
+          <span class="unit">Median price · price spread · changes</span>
+        </div>
+        <div class="signal">
+          <div class="sig-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/></svg></div>
+          <h3>Social conversation</h3>
+          <p>Topics, formats and complaints that keep coming up among the customers you want to reach.</p>
+          <span class="unit">Mentions per day · topic share</span>
+        </div>
+        <div class="signal">
+          <div class="sig-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></div>
+          <h3>Seasonality</h3>
+          <p>The yearly rhythm of your category: semester starts, holidays, payday weeks and New Year resolutions.</p>
+          <span class="unit">Year-over-year · week of year</span>
+        </div>
+        <div class="signal">
+          <div class="sig-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></div>
+          <h3>Your own sales</h3>
+          <p>Orders, traffic and conversion from your store or app, so every suggestion starts from where you actually are.</p>
+          <span class="unit">Orders · AOV · conversion rate</span>
+        </div>
+        <div class="signal">
+          <div class="sig-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M15 9.5c-.6-1-1.7-1.5-3-1.5-1.7 0-3 .9-3 2.2 0 3 6 1.6 6 4.6 0 1.3-1.3 2.2-3 2.2-1.4 0-2.5-.6-3.1-1.6M12 6v12"/></svg></div>
+          <h3>Ad costs</h3>
+          <p>What it costs to reach a customer this week compared with last month, so you spend when attention is cheap.</p>
+          <span class="unit">CPC · CPM · cost per install</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- How it works -->
+  <section id="how">
+    <div class="wrap">
+      <div class="sec-head">
+        <span class="eyebrow">How it works</span>
+        <h2>From scattered data to a short list of moves</h2>
+        <p>Predicta does the watching and the number-crunching. You get a plain-language brief and decide what to act on.</p>
+      </div>
+      <div class="steps">
+        <div class="step">
+          <h3>Connect your business</h3>
+          <p>Link your store, payment and analytics accounts, then tell Predicta what you sell and who your closest competitors are.</p>
+          <ul><li>store</li><li>payments</li><li>web analytics</li><li>ad accounts</li></ul>
+        </div>
+        <div class="step">
+          <h3>Predicta finds the patterns</h3>
+          <p>It tracks the six signals every day, compares them with your history, and forecasts the next four weeks with a likely range.</p>
+          <ul><li>trend detection</li><li>4-week forecast</li><li>anomaly alerts</li></ul>
+        </div>
+        <div class="step active">
+          <h3>You get a weekly brief</h3>
+          <p>Every Monday, a ranked list of suggestions: what to launch, re-price, promote or pause, each with the evidence and an estimated impact.</p>
+          <ul><li>ranked actions</li><li>evidence</li><li>expected impact</li></ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Insight anatomy -->
+  <section class="band" id="insight">
+    <div class="wrap">
+      <div class="sec-head">
+        <span class="eyebrow">Inside a suggestion</span>
+        <h2>Every suggestion shows its working</h2>
+        <p>A recommendation is only useful if you can see why it was made. Each item in your brief follows the same structure, so you can check it in under a minute.</p>
+      </div>
+      <div class="anatomy">
+        <div class="brief" aria-label="Example brief item">
+          <div class="brief-head"><b>Raise your bundle price</b><span>Example · brief for week of 7 Dec</span></div>
+          <div class="brief-row"><span class="lab">Signal</span><span class="val">Searches for "notion budget template" up 29% in 6 weeks<small>Search demand · social mentions agree</small></span></div>
+          <div class="brief-row"><span class="lab">Market</span><span class="val">Competitors sell comparable bundles for $15–$22<small>You charge $11, the lowest of 9 tracked listings</small></span></div>
+          <div class="brief-row"><span class="lab">Forecast</span><span class="val">Demand stays high through mid-January<small>New Year budgeting season, seen in each of the last 3 years</small></span></div>
+          <div class="brief-row"><span class="lab">Suggestion</span><span class="val"><b>Test $16 for two weeks</b> on new visitors, keep $11 for returning buyers</span></div>
+          <div class="brief-row"><span class="lab">Impact</span><span class="val">About +$380 per month if conversion drops less than 20%<small>Confidence: medium · check again on 21 Dec</small></span></div>
+        </div>
+        <div class="parts">
+          <div class="part">
+            <span class="tick"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5l3 3 7-7"/></svg></span>
+            <div><h3>Evidence first</h3><p>The signals behind the suggestion, and whether other signals back them up or contradict them.</p></div>
+          </div>
+          <div class="part">
+            <span class="tick"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5l3 3 7-7"/></svg></span>
+            <div><h3>One clear action</h3><p>A specific step you can take this week, sized for a team of one to ten people.</p></div>
+          </div>
+          <div class="part">
+            <span class="tick"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5l3 3 7-7"/></svg></span>
+            <div><h3>Honest confidence</h3><p>A forecast range rather than a single number, a confidence level, and a date to check whether it worked.</p></div>
+          </div>
+          <div class="part">
+            <span class="tick"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5l3 3 7-7"/></svg></span>
+            <div><h3>Learns from results</h3><p>When you act on a suggestion, Predicta measures what happened and uses it to tune next week's brief.</p></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Audience -->
+  <section id="for">
+    <div class="wrap">
+      <div class="sec-head">
+        <span class="eyebrow">Who it's for</span>
+        <h2>Made for businesses without a data team</h2>
+        <p>Large companies have analysts watching the market. Predicta gives small digital businesses the same view, without the spreadsheets.</p>
+      </div>
+      <div class="aud">
+        <div class="aud-item"><h3>Online stores</h3><p>Shops selling physical or print-on-demand products online.</p><span class="q">"Which products should I restock or promote next month?"</span></div>
+        <div class="aud-item"><h3>Digital product creators</h3><p>Templates, presets, printables, fonts and e-books.</p><span class="q">"What should I make next, and what should it cost?"</span></div>
+        <div class="aud-item"><h3>Course makers and coaches</h3><p>Online courses, cohorts, memberships and paid communities.</p><span class="q">"Which topic will people pay for this season?"</span></div>
+        <div class="aud-item"><h3>Indie apps and SaaS</h3><p>Small teams running subscription software or mobile apps.</p><span class="q">"When is the cheapest time to buy installs?"</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Team -->
+  <section class="band" id="team">
+    <div class="wrap">
+      <div class="sec-head">
+        <span class="eyebrow">The team</span>
+        <h2>The people behind Predicta</h2>
+        <p>Predicta was created by two builders who wanted small online businesses to make decisions with the same confidence as big ones.</p>
+      </div>
+      <div class="team">
+        <div class="person">
+          <div class="avatar" aria-hidden="true">W</div>
+          <div>
+            <h3>Supavich <span class="nick">(Wish)</span> Chinprasitchai</h3>
+            <p class="role">Co-creator</p>
+          </div>
+        </div>
+        <div class="person">
+          <div class="avatar" aria-hidden="true">B</div>
+          <div>
+            <h3>Chanya <span class="nick">(Bayla)</span> Somboonvechakarn</h3>
+            <p class="role">Co-creator</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Nexora -->
+  <section class="nexora" id="nexora">
+    <div class="wrap">
+      <img src="assets/nexora-logo.png" alt="Nexora Technologies">
+      <div>
+        <span class="eyebrow">The company</span>
+        <h2>A product of Nexora Technologies</h2>
+        <p>Nexora Technologies builds Predicta and the systems behind it: data collection, forecasting models and the brief you read each week. Its focus is practical analytics that small businesses can act on.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Closing -->
+  <section class="closing">
+    <div class="wrap">
+      <span class="eyebrow">Predicta</span>
+      <h2>Spend less time guessing and more time building.</h2>
+      <p>Predicta turns market noise into a few clear moves each week, so you can focus on making things your customers want.</p>
+      <a class="btn btn-primary" href="#top">Back to the forecast <span class="arrow" aria-hidden="true"></span></a>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <a class="brand" href="#top" aria-label="Predicta home">
+      <img class="mark" src="assets/predicta-mark.png" alt="">
+      <img class="word" src="assets/predicta-wordmark.png" alt="Predicta">
+    </a>
+    <span>© 2026 Nexora Technologies. Example figures on this page are illustrative.</span>
+  </div>
+</footer>
+
+<script>
+(function () {
+  // Weeks: 12 of history ending 1 Dec 2026, then a 4-week forecast.
+  var WEEKS = ["Sep 15","Sep 22","Sep 29","Oct 6","Oct 13","Oct 20","Oct 27","Nov 3","Nov 10","Nov 17","Nov 24","Dec 1","Dec 8","Dec 15","Dec 22","Dec 29"];
+  var DATA = [
+    {
+      label: "Search interest, digital student planners (index)",
+      max: 100, ticks: [0, 25, 50, 75, 100], fmt: function (v) { return v; },
+      hist: [38,40,37,41,39,42,44,43,47,50,54,58],
+      fc: [66,74,79,82], lo: [61,66,68,69], hi: [70,81,89,95],
+      kpis: [["Interest now", "58", "index, week of Dec 1"], ["Forecast peak", "82", "week of Dec 29", true], ["Change", "+41%", "next 4 weeks", true]],
+      conf: 3, confText: "High confidence",
+      title: "Launch your 2027 student planner by 12 Dec",
+      body: "Searches for digital student planners are climbing ahead of the January semester and should peak around 29 Dec. Three of your five closest competitors have not listed a 2027 edition yet.",
+      action: "List a 2027 bundle at $14, up from $12. Comparable listings sell for $13–$18.",
+      impact: "Estimated +$640 revenue over 4 weeks"
+    },
+    {
+      label: "Search interest, AI spreadsheet courses (index)",
+      max: 80, ticks: [0, 20, 40, 60, 80], fmt: function (v) { return v; },
+      hist: [30,31,33,35,34,38,40,43,45,47,49,52],
+      fc: [54,57,59,62], lo: [51,52,53,54], hi: [57,62,66,70],
+      kpis: [["Interest now", "52", "index, week of Dec 1"], ["Since September", "+73%", "your topic: flat", true], ["4-week forecast", "62", "and rising", true]],
+      conf: 2, confText: "Medium confidence",
+      title: "Add an AI module to your Excel Basics course",
+      body: "Interest in AI spreadsheet courses is up 73% since September, while searches for your current topic are flat. Courses that cover both sell for $39–$59; yours is $29.",
+      action: "Record a 3-lesson AI add-on and test a $39 price for new students.",
+      impact: "Estimated +$420 per month"
+    },
+    {
+      label: "Weekly installs, habit-tracker app",
+      max: 1400, ticks: [0, 350, 700, 1050, 1400], fmt: function (v) { return v >= 1000 ? (v / 1000).toFixed(v % 1000 ? 2 : 0).replace(/0+$/, "").replace(/\.$/, "") + "k" : v; },
+      hist: [410,420,400,430,415,405,420,410,430,440,460,480],
+      fc: [520,600,780,1100], lo: [490,540,680,920], hi: [560,680,900,1320],
+      kpis: [["Installs now", "480", "week of Dec 1"], ["Forecast", "≈1,100", "week of Dec 29", true], ["Jump", "2.3×", "New Year week", true]],
+      conf: 2, confText: "Medium confidence",
+      title: "Move ad spend into 28 Dec – 7 Jan",
+      body: "Habit apps see their biggest install week of the year around New Year. Your forecast for the week of 29 Dec is about 1,100 installs, 2.3× this week, while ad costs usually rise after 2 Jan.",
+      action: "Shift 60% of your December ad budget to 28 Dec – 7 Jan and refresh your store screenshots before 26 Dec.",
+      impact: "Estimated +350 installs"
+    }
+  ];
+
+  var NS = "http://www.w3.org/2000/svg";
+  var W = 560, H = 230, L = 40, R = 14, T = 14, B = 30;
+  var svg = document.getElementById("chart");
+  var kpiEl = document.getElementById("kpis");
+  var insEl = document.getElementById("insight");
+  var tabs = Array.prototype.slice.call(document.querySelectorAll(".tab"));
+
+  function x(i) { return L + i * (W - L - R) / (WEEKS.length - 1); }
+  function el(name, attrs, parent) {
+    var n = document.createElementNS(NS, name);
+    for (var k in attrs) n.setAttribute(k, attrs[k]);
+    (parent || svg).appendChild(n); return n;
+  }
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+
+  function render(d, animate) {
+    var y = function (v) { return T + (H - T - B) * (1 - v / d.max); };
+    while (svg.firstChild) svg.removeChild(svg.firstChild);
+    svg.setAttribute("aria-label", d.label + ": rises from " + d.hist[0] + " to " + d.hist[11] + ", forecast " + d.fc[3] + " by week of Dec 29.");
+
+    d.ticks.forEach(function (t) {
+      el("line", { "class": "grid", x1: L, x2: W - R, y1: y(t), y2: y(t) });
+      var tx = el("text", { x: L - 8, y: y(t) + 3.5, "text-anchor": "end" }); tx.textContent = d.fmt(t);
+    });
+    [0, 3, 6, 9, 12, 15].forEach(function (i) {
+      var tx = el("text", { x: x(i), y: H - 8, "text-anchor": i === 0 ? "start" : i === 15 ? "end" : "middle" });
+      tx.textContent = WEEKS[i];
+    });
+
+    // Likely range (cone) starts at the last actual point.
+    var top = [[x(11), y(d.hist[11])]], bot = [];
+    d.hi.forEach(function (v, j) { top.push([x(12 + j), y(v)]); });
+    d.lo.forEach(function (v, j) { bot.unshift([x(12 + j), y(v)]); });
+    var cone = el("path", { "class": "cone", d: "M" + top.concat(bot).map(function (p) { return p.join(","); }).join("L") + "Z" });
+
+    el("line", { "class": "now", x1: x(11), x2: x(11), y1: T, y2: H - B });
+    var nl = el("text", { "class": "lbl-now", x: x(11) - 6, y: T + 10, "text-anchor": "end" }); nl.textContent = "Today";
+
+    var hp = d.hist.map(function (v, i) { return x(i) + "," + y(v); });
+    var hist = el("path", { "class": "hist", d: "M" + hp.join("L") });
+    var fp = [x(11) + "," + y(d.hist[11])].concat(d.fc.map(function (v, j) { return x(12 + j) + "," + y(v); }));
+    var fc = el("path", { "class": "fc", d: "M" + fp.join("L") });
+
+    el("circle", { "class": "end", cx: x(11), cy: y(d.hist[11]), r: 4.5 });
+    el("circle", { "class": "peak", cx: x(15), cy: y(d.fc[3]), r: 4.5 });
+
+    if (animate) {
+      [hist, cone].forEach(function (p) { p.classList.add("draw"); });
+      var len = hist.getTotalLength();
+      hist.style.setProperty("--len", len); hist.style.strokeDasharray = len;
+    }
+
+    kpiEl.innerHTML = d.kpis.map(function (k) {
+      return '<div class="kpi"><span class="k">' + esc(k[0]) + '</span><span class="v' + (k[3] ? " up" : "") + '">' + esc(k[1]) + '</span><span class="s">' + esc(k[2]) + "</span></div>";
+    }).join("");
+
+    var bars = [1, 2, 3].map(function (n) { return '<i class="' + (n <= d.conf ? "on" : "") + '"></i>'; }).join("");
+    insEl.innerHTML =
+      '<div class="insight-top"><span class="eyebrow">Suggestion</span><span class="conf"><span class="bars" aria-hidden="true">' + bars + "</span>" + esc(d.confText) + "</span></div>" +
+      "<h3>" + esc(d.title) + "</h3><p>" + esc(d.body) + '</p><p class="do"><b>Do this:</b> ' + esc(d.action) + '</p><span class="impact">' + esc(d.impact) + "</span>";
+    if (animate) { insEl.classList.remove("swap"); void insEl.offsetWidth; insEl.classList.add("swap"); }
+  }
+
+  function select(i, focus) {
+    tabs.forEach(function (t, j) {
+      t.setAttribute("aria-selected", j === i ? "true" : "false");
+      t.tabIndex = j === i ? 0 : -1;
+    });
+    document.getElementById("panel").setAttribute("aria-labelledby", "tab-" + i);
+    if (focus) tabs[i].focus();
+    render(DATA[i], true);
+  }
+  tabs.forEach(function (t, i) {
+    t.addEventListener("click", function () { select(i, false); });
+    t.addEventListener("keydown", function (e) {
+      if (e.key === "ArrowRight") { e.preventDefault(); select((i + 1) % tabs.length, true); }
+      if (e.key === "ArrowLeft") { e.preventDefault(); select((i + tabs.length - 1) % tabs.length, true); }
+    });
+  });
+  render(DATA[0], false);
+})();
+</script>
