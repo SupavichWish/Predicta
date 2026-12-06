@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Predicta Prototype</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="description" content="Try Predicta's weekly forecast with sample data for three example businesses.">
+<link rel="icon" type="image/png" href="/assets/favicon.png">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="/assets/styles.css">
+</head>
+<body>
+
+<header class="nav">
+  <div class="wrap">
+    <a class="brand" href="/" aria-label="Predicta home">
+      <img class="mark" src="/assets/predicta-mark.png" alt="">
+      <img class="word" src="/assets/predicta-wordmark.png" alt="Predicta">
+    </a>
+    <nav class="nav-links" aria-label="Main">
+      <a class="keep" href="/">Home</a>
+      <a class="keep" href="/prototype" aria-current="page">Prototype</a>
+      <span class="by">by Nexora Technologies</span>
+    </nav>
+  </div>
+</header>
+
+<main id="top" class="proto">
+  <div class="wrap">
+    <div class="proto-head">
+      <span class="eyebrow">Prototype</span>
+      <h1>Try the weekly forecast</h1>
+      <p class="lede">Pick an example business to see the last 12 weeks, Predicta's 4-week forecast with its likely range, and the suggestion it would put in that week's brief. All figures are sample data.</p>
+    </div>
+
+      <div class="console" aria-label="Example Predicta forecast">
+        <div class="console-head">
+          <span class="console-title">Weekly forecast</span>
+          <span class="sample-tag">Sample data</span>
+        </div>
+        <div class="tabs" role="tablist" aria-label="Example businesses">
+          <button class="tab" role="tab" id="tab-0" aria-selected="true" aria-controls="panel" data-i="0">Planner template shop</button>
+          <button class="tab" role="tab" id="tab-1" aria-selected="false" aria-controls="panel" data-i="1" tabindex="-1">Online course</button>
+          <button class="tab" role="tab" id="tab-2" aria-selected="false" aria-controls="panel" data-i="2" tabindex="-1">Habit-tracker app</button>
+        </div>
+        <div class="console-body" id="panel" role="tabpanel" aria-labelledby="tab-0">
+          <div class="kpis" id="kpis"></div>
+          <div class="chart-box"><svg class="chart" id="chart" viewBox="0 0 560 230" role="img" aria-label=""></svg></div>
+          <div class="legend">
+            <span><i class="sw"></i>Last 12 weeks</span>
+            <span><i class="sw dash"></i>Predicta forecast</span>
+            <span><i class="sw band"></i>Likely range</span>
+          </div>
+          <div class="insight" id="insight"></div>
+        </div>
+      </div>
+
+    <p class="hero-note"><a href="/#how">How Predicta builds a forecast</a> · <a href="/#insight">What goes into a suggestion</a></p>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <a class="brand" href="/" aria-label="Predicta home">
+      <img class="mark" src="/assets/predicta-mark.png" alt="">
+      <img class="word" src="/assets/predicta-wordmark.png" alt="Predicta">
+    </a>
+    <span>© 2026 Nexora Technologies. Example figures on this page are illustrative.</span>
+  </div>
+</footer>
+
+<script>
+(function () {
+  // Weeks: 12 of history ending 1 Dec 2026, then a 4-week forecast.
+  var WEEKS = ["Sep 15","Sep 22","Sep 29","Oct 6","Oct 13","Oct 20","Oct 27","Nov 3","Nov 10","Nov 17","Nov 24","Dec 1","Dec 8","Dec 15","Dec 22","Dec 29"];
+  var DATA = [
+    {
+      label: "Search interest, digital student planners (index)",
+      max: 100, ticks: [0, 25, 50, 75, 100], fmt: function (v) { return v; },
+      hist: [38,40,37,41,39,42,44,43,47,50,54,58],
+      fc: [66,74,79,82], lo: [61,66,68,69], hi: [70,81,89,95],
+      kpis: [["Interest now", "58", "index, week of Dec 1"], ["Forecast peak", "82", "week of Dec 29", true], ["Change", "+41%", "next 4 weeks", true]],
+      conf: 3, confText: "High confidence",
+      title: "Launch your 2027 student planner by 12 Dec",
+      body: "Searches for digital student planners are climbing ahead of the January semester and should peak around 29 Dec. Three of your five closest competitors have not listed a 2027 edition yet.",
+      action: "List a 2027 bundle at $14, up from $12. Comparable listings sell for $13–$18.",
+      impact: "Estimated +$640 revenue over 4 weeks"
+    },
+    {
+      label: "Search interest, AI spreadsheet courses (index)",
+      max: 80, ticks: [0, 20, 40, 60, 80], fmt: function (v) { return v; },
+      hist: [30,31,33,35,34,38,40,43,45,47,49,52],
+      fc: [54,57,59,62], lo: [51,52,53,54], hi: [57,62,66,70],
+      kpis: [["Interest now", "52", "index, week of Dec 1"], ["Since September", "+73%", "your topic: flat", true], ["4-week forecast", "62", "and rising", true]],
+      conf: 2, confText: "Medium confidence",
+      title: "Add an AI module to your Excel Basics course",
+      body: "Interest in AI spreadsheet courses is up 73% since September, while searches for your current topic are flat. Courses that cover both sell for $39–$59; yours is $29.",
+      action: "Record a 3-lesson AI add-on and test a $39 price for new students.",
+      impact: "Estimated +$420 per month"
+    },
+    {
+      label: "Weekly installs, habit-tracker app",
+      max: 1400, ticks: [0, 350, 700, 1050, 1400], fmt: function (v) { return v >= 1000 ? (v / 1000).toFixed(v % 1000 ? 2 : 0).replace(/0+$/, "").replace(/\.$/, "") + "k" : v; },
+      hist: [410,420,400,430,415,405,420,410,430,440,460,480],
+      fc: [520,600,780,1100], lo: [490,540,680,920], hi: [560,680,900,1320],
+      kpis: [["Installs now", "480", "week of Dec 1"], ["Forecast", "≈1,100", "week of Dec 29", true], ["Jump", "2.3×", "New Year week", true]],
+      conf: 2, confText: "Medium confidence",
+      title: "Move ad spend into 28 Dec – 7 Jan",
+      body: "Habit apps see their biggest install week of the year around New Year. Your forecast for the week of 29 Dec is about 1,100 installs, 2.3× this week, while ad costs usually rise after 2 Jan.",
+      action: "Shift 60% of your December ad budget to 28 Dec – 7 Jan and refresh your store screenshots before 26 Dec.",
+      impact: "Estimated +350 installs"
+    }
+  ];
+
+  var NS = "http://www.w3.org/2000/svg";
+  var W = 560, H = 230, L = 40, R = 14, T = 14, B = 30;
+  var svg = document.getElementById("chart");
+  var kpiEl = document.getElementById("kpis");
+  var insEl = document.getElementById("insight");
+  var tabs = Array.prototype.slice.call(document.querySelectorAll(".tab"));
+
+  function x(i) { return L + i * (W - L - R) / (WEEKS.length - 1); }
+  function el(name, attrs, parent) {
+    var n = document.createElementNS(NS, name);
+    for (var k in attrs) n.setAttribute(k, attrs[k]);
+    (parent || svg).appendChild(n); return n;
+  }
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+
+  function render(d, animate) {
+    var y = function (v) { return T + (H - T - B) * (1 - v / d.max); };
+    while (svg.firstChild) svg.removeChild(svg.firstChild);
+    svg.setAttribute("aria-label", d.label + ": rises from " + d.hist[0] + " to " + d.hist[11] + ", forecast " + d.fc[3] + " by week of Dec 29.");
+
+    d.ticks.forEach(function (t) {
+      el("line", { "class": "grid", x1: L, x2: W - R, y1: y(t), y2: y(t) });
+      var tx = el("text", { x: L - 8, y: y(t) + 3.5, "text-anchor": "end" }); tx.textContent = d.fmt(t);
+    });
+    [0, 3, 6, 9, 12, 15].forEach(function (i) {
+      var tx = el("text", { x: x(i), y: H - 8, "text-anchor": i === 0 ? "start" : i === 15 ? "end" : "middle" });
+      tx.textContent = WEEKS[i];
+    });
+
+    // Likely range (cone) starts at the last actual point.
+    var top = [[x(11), y(d.hist[11])]], bot = [];
+    d.hi.forEach(function (v, j) { top.push([x(12 + j), y(v)]); });
+    d.lo.forEach(function (v, j) { bot.unshift([x(12 + j), y(v)]); });
+    var cone = el("path", { "class": "cone", d: "M" + top.concat(bot).map(function (p) { return p.join(","); }).join("L") + "Z" });
+
+    el("line", { "class": "now", x1: x(11), x2: x(11), y1: T, y2: H - B });
+    var nl = el("text", { "class": "lbl-now", x: x(11) - 6, y: T + 10, "text-anchor": "end" }); nl.textContent = "Today";
+
+    var hp = d.hist.map(function (v, i) { return x(i) + "," + y(v); });
+    var hist = el("path", { "class": "hist", d: "M" + hp.join("L") });
+    var fp = [x(11) + "," + y(d.hist[11])].concat(d.fc.map(function (v, j) { return x(12 + j) + "," + y(v); }));
+    var fc = el("path", { "class": "fc", d: "M" + fp.join("L") });
+
+    el("circle", { "class": "end", cx: x(11), cy: y(d.hist[11]), r: 4.5 });
+    el("circle", { "class": "peak", cx: x(15), cy: y(d.fc[3]), r: 4.5 });
+
+    if (animate) {
+      [hist, cone].forEach(function (p) { p.classList.add("draw"); });
+      var len = hist.getTotalLength();
+      hist.style.setProperty("--len", len); hist.style.strokeDasharray = len;
+    }
+
+    kpiEl.innerHTML = d.kpis.map(function (k) {
+      return '<div class="kpi"><span class="k">' + esc(k[0]) + '</span><span class="v' + (k[3] ? " up" : "") + '">' + esc(k[1]) + '</span><span class="s">' + esc(k[2]) + "</span></div>";
+    }).join("");
+
+    var bars = [1, 2, 3].map(function (n) { return '<i class="' + (n <= d.conf ? "on" : "") + '"></i>'; }).join("");
+    insEl.innerHTML =
+      '<div class="insight-top"><span class="eyebrow">Suggestion</span><span class="conf"><span class="bars" aria-hidden="true">' + bars + "</span>" + esc(d.confText) + "</span></div>" +
+      "<h3>" + esc(d.title) + "</h3><p>" + esc(d.body) + '</p><p class="do"><b>Do this:</b> ' + esc(d.action) + '</p><span class="impact">' + esc(d.impact) + "</span>";
+    if (animate) { insEl.classList.remove("swap"); void insEl.offsetWidth; insEl.classList.add("swap"); }
+  }
+
+  function select(i, focus) {
+    tabs.forEach(function (t, j) {
+      t.setAttribute("aria-selected", j === i ? "true" : "false");
+      t.tabIndex = j === i ? 0 : -1;
+    });
+    document.getElementById("panel").setAttribute("aria-labelledby", "tab-" + i);
+    if (focus) tabs[i].focus();
+    render(DATA[i], true);
+  }
+  tabs.forEach(function (t, i) {
+    t.addEventListener("click", function () { select(i, false); });
+    t.addEventListener("keydown", function (e) {
+      if (e.key === "ArrowRight") { e.preventDefault(); select((i + 1) % tabs.length, true); }
+      if (e.key === "ArrowLeft") { e.preventDefault(); select((i + tabs.length - 1) % tabs.length, true); }
+    });
+  });
+  render(DATA[0], false);
+})();
+</script>
+
+</body>
+</html>
