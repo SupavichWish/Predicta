@@ -1,18 +1,24 @@
 /* ============================================================
    BRANDING: the one place to change the name and logos.
    ------------------------------------------------------------
-   To use your own logos:
-     1. Put the files in this folder (prototype/brand/).
-     2. Set the paths below, relative to prototype/index.html.
-   wordmark: shown in the header (28px tall; width follows the file's own proportions).
-             Leave as null to show the icon plus the name as text.
-   icon:     used as the browser-tab favicon and home-screen icon,
-             and beside the name when there is no wordmark.
-   Logos are shown exactly as supplied: no recolouring, cropping or stretching,
-   and transparency is kept. PNG or SVG both work.
+   Paths are relative to prototype/index.html ("../assets/..." is the
+   site's shared assets folder, the same files the home page uses).
+   mark:      the Predicta "P" symbol, shown beside the wordmark (34px tall).
+   wordmark:  the Predicta name logo in the header (22px tall).
+   icon:      square browser-tab favicon; appleIcon: phone home-screen icon.
+   company:   the maker, shown in the Nexora band at the bottom of the page.
+              Its logo is light-coloured, so it sits on a deep-purple band.
+   Logos are shown exactly as supplied: no recolouring, cropping or stretching
+   (width follows each file's own proportions), and transparency is kept.
    ============================================================ */
 window.TS_BRAND = {
-  name: "Trend Scout",
-  wordmark: null,              // e.g. "brand/wordmark.png"
-  icon: "brand/icon.svg"       // e.g. "brand/icon.png"
+  name: "Predicta",
+  mark: "../assets/predicta-mark.png",
+  wordmark: "../assets/predicta-wordmark.png",
+  icon: "../assets/favicon.png",
+  appleIcon: "../assets/apple-touch-icon.png",
+  company: {
+    name: "Nexora Technologies",
+    logo: "../assets/nexora-logo.png"
+  }
 };

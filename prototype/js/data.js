@@ -1,4 +1,4 @@
-/* Trend Scout sample content. Everything here is simulated: no real data, no external services.
+/* Predicta prototype sample content. Everything here is simulated: no real data, no external services.
    Each trend has a "shape" (its underlying path over the 60 days, t = 0 is 59 days ago, t = 59 is today)
    that model.js turns into daily search-interest and social-mention numbers with seeded noise,
    so the demo looks the same on every load. */

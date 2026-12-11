@@ -1,4 +1,4 @@
-/* Trend Scout model: simulation, status, forecast and recommendations.
+/* Predicta prototype model: simulation, status, forecast and recommendations.
    Pure functions only (no DOM), so the logic is easy to check on its own. */
 (function (root) {
   "use strict";

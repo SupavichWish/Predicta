@@ -1,7 +1,7 @@
-/* Trend Scout UI: renders the dashboard, wires up the controls, and runs the animations. */
+/* Predicta prototype UI: renders the dashboard, wires up the controls, and runs the animations. */
 (function () {
   "use strict";
-  var D = window.TS_DATA, M = window.TS_MODEL, U = M.util, BRAND = window.TS_BRAND || { name: "Trend Scout" };
+  var D = window.TS_DATA, M = window.TS_MODEL, U = M.util, BRAND = window.TS_BRAND || { name: "Predicta" };
   var NS = "http://www.w3.org/2000/svg";
   var HORIZONS = [7, 14, 30];
   var STATUS_CLASS = { "Rising": "rising", "At Peak": "peak", "Steady": "steady", "Cooling": "cooling" };
@@ -27,6 +27,7 @@
   function countTo(el, text, from) {
     var target = String(text), oldText = from != null ? String(from) : el.dataset.val || target.replace(NUM_RE, "0");
     el.dataset.val = target;
+    if (!introOver) { el.textContent = oldText; afterIntro(function () { countTo(el, target, oldText); }); return; }
     var to = target.match(NUM_RE), was = oldText.match(NUM_RE);
     if (reduceMotion.matches || !to || !was || to.length !== was.length) { el.textContent = target; return; }
     var a = was.map(function (s) { return +s.replace(/,/g, ""); }), b = to.map(function (s) { return +s.replace(/,/g, ""); });
@@ -44,18 +45,105 @@
   }
 
   /* ---------- branding (from brand/brand.js) ---------- */
+  function logoHTML() {
+    return (BRAND.mark ? '<img class="mark" src="' + esc(BRAND.mark) + '" alt="">' : "") +
+      (BRAND.wordmark ? '<img class="wordmark" src="' + esc(BRAND.wordmark) + '" alt="' + esc(BRAND.name) + '">'
+                      : '<span class="name">' + esc(BRAND.name) + "</span>");
+  }
   function applyBrand() {
-    var a = $("brand");
-    a.innerHTML = BRAND.wordmark
-      ? '<img class="wordmark" src="' + esc(BRAND.wordmark) + '" alt="' + esc(BRAND.name) + '">'
-      : (BRAND.icon ? '<img class="icon" src="' + esc(BRAND.icon) + '" alt="">' : "") + '<span class="name">' + esc(BRAND.name) + "</span>";
-    a.setAttribute("aria-label", BRAND.name + " home");
-    document.title = BRAND.name;
-    if (BRAND.icon) {
-      ["icon", "apple-touch-icon"].forEach(function (rel) {
-        var l = document.createElement("link"); l.rel = rel; l.href = BRAND.icon; document.head.appendChild(l);
-      });
+    var a = $("brand"), co = BRAND.company;
+    a.innerHTML = logoHTML();
+    a.setAttribute("aria-label", BRAND.name + " prototype home");
+    $("foot-brand").innerHTML = logoHTML();
+    if (co) {
+      $("by").innerHTML = "by <b>" + esc(co.name) + "</b>";
+      $("maker-title").textContent = "A product of " + co.name;
+      var logo = $("maker-logo");
+      if (co.logo) { logo.src = co.logo; logo.alt = co.name; } else logo.remove();
     }
+    [["icon", BRAND.icon], ["apple-touch-icon", BRAND.appleIcon || BRAND.icon]].forEach(function (pair) {
+      if (!pair[1]) return;
+      var l = document.createElement("link"); l.rel = pair[0]; l.href = pair[1]; document.head.appendChild(l);
+    });
+  }
+
+  /* ---------- logo intro: once per browser session, skipped for reduced motion ---------- */
+  var introDone = [], introOver = true;
+  function afterIntro(fn) { if (introOver) fn(); else introDone.push(fn); }
+  function runIntro() {
+    var seen = false;
+    try { seen = sessionStorage.getItem("predicta-intro") === "1"; sessionStorage.setItem("predicta-intro", "1"); } catch (e) { /* storage blocked: just show it */ }
+    if (seen || reduceMotion.matches || !BRAND.mark) return;
+    introOver = false;
+    var sp = $("splash"), co = BRAND.company;
+    sp.innerHTML = '<div class="splash-in"><div class="splash-logo">' + logoHTML() + "</div>" +
+      (co ? '<div class="by-line">by <b>' + esc(co.name) + "</b></div>" : "") + '<div class="bar"><i></i></div></div>';
+    sp.hidden = false;
+    document.body.classList.add("intro");
+    var finish = function () {
+      if (introOver) return;
+      introOver = true;
+      sp.classList.add("out");
+      document.body.classList.remove("intro");
+      introDone.splice(0).forEach(function (fn) { fn(); });
+      setTimeout(function () { sp.hidden = true; sp.innerHTML = ""; }, 700);
+    };
+    sp.addEventListener("click", finish);
+    setTimeout(finish, 1900);
+  }
+
+  /* ---------- ticker ---------- */
+  function renderTicker() {
+    var one = items.map(function (it) {
+      var s = it.summary, c = s.now / s.monthAgo - 1;
+      return '<button type="button" class="tick" data-id="' + it.trend.id + '">' +
+        '<span class="t-st">' + it.status + "</span><b>" + esc(it.trend.name) + "</b>" +
+        '<span class="t-' + chgClass(c) + '">' + arrow(c) + " " + U.pct(c) + "</span></button>";
+    }).join("");
+    // Two copies make the loop seamless; the second copy is for looks only.
+    $("ticker").innerHTML = '<div class="ticker-set">' + one + '</div><div class="ticker-set" aria-hidden="true">' + one.replace(/<button /g, '<button tabindex="-1" ') + "</div>";
+    Array.prototype.forEach.call($("ticker").querySelectorAll(".tick"), function (b) {
+      b.addEventListener("click", function () {
+        selectTrend(b.dataset.id, false);
+        $("detail").scrollIntoView({ behavior: reduceMotion.matches ? "auto" : "smooth", block: "start" });
+      });
+    });
+  }
+
+  /* ---------- scroll reveal, card tilt, ripples ---------- */
+  function initReveal() {
+    var els = Array.prototype.slice.call(document.querySelectorAll(".q, .maker"));
+    els.forEach(function (e) { e.classList.add("scroll-reveal"); });
+    if (!("IntersectionObserver" in window) || reduceMotion.matches) { els.forEach(function (e) { e.classList.add("in"); }); return; }
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) { if (en.isIntersecting) { en.target.classList.add("in"); io.unobserve(en.target); } });
+    }, { threshold: 0.12, rootMargin: "0px 0px -40px 0px" });
+    afterIntro(function () { els.forEach(function (e) { io.observe(e); }); });
+  }
+  function initTilt() {
+    var list = $("trend-list");
+    list.addEventListener("pointermove", function (e) {
+      if (e.pointerType !== "mouse" || reduceMotion.matches) return;
+      var card = e.target.closest(".trend"); if (!card) return;
+      var r = card.getBoundingClientRect(), px = (e.clientX - r.left) / r.width - 0.5, py = (e.clientY - r.top) / r.height - 0.5;
+      card.style.setProperty("--ry", (px * 8).toFixed(2) + "deg");
+      card.style.setProperty("--rx", (-py * 8).toFixed(2) + "deg");
+    });
+    list.addEventListener("pointerout", function (e) {
+      var card = e.target.closest(".trend");
+      if (card && !card.contains(e.relatedTarget)) { card.style.removeProperty("--rx"); card.style.removeProperty("--ry"); }
+    });
+  }
+  function initRipples() {
+    document.addEventListener("pointerdown", function (e) {
+      if (reduceMotion.matches) return;
+      var host = e.target.closest(".trend, .seg button, .tick"); if (!host) return;
+      var r = host.getBoundingClientRect(), size = Math.max(r.width, r.height) * 2, dot = document.createElement("span");
+      dot.className = "ripple";
+      dot.style.cssText = "width:" + size + "px;height:" + size + "px;left:" + (e.clientX - r.left - size / 2) + "px;top:" + (e.clientY - r.top - size / 2) + "px";
+      host.appendChild(dot);
+      setTimeout(function () { dot.remove(); }, 700);
+    });
   }
 
   /* ---------- controls (segmented buttons with a sliding pill) ---------- */
@@ -126,7 +214,9 @@
     }).join("");
     Array.prototype.forEach.call(ul.querySelectorAll(".trend"), function (btn, idx) {
       btn.addEventListener("click", function () { if (btn.dataset.id !== state.trendId) selectTrend(btn.dataset.id, true); });
-      btn.querySelectorAll(".num").forEach(function (n) { setTimeout(function () { countTo(n, n.dataset.n, "0"); }, 250 + idx * 80); });
+      btn.querySelectorAll(".num").forEach(function (n) {
+        afterIntro(function () { setTimeout(function () { countTo(n, n.dataset.n, "0"); }, 250 + idx * 80); });
+      });
     });
   }
 
@@ -327,9 +417,14 @@
 
   /* ---------- start ---------- */
   applyBrand();
+  runIntro();
   initControls();
+  renderTicker();
   renderList();
   renderDetail(false);
+  initReveal();
+  initTilt();
+  initRipples();
 
   var wrap = $("chart-wrap");
   wrap.addEventListener("pointermove", onPointer);
