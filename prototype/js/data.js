@@ -1,4 +1,5 @@
-/* Predicta prototype sample content. Everything here is simulated: no real data, no external services.
+/* Predicta prototype sample content: electronics trends. Everything here is simulated: no real data,
+   no real brands, no external services.
    Each trend has a "shape" (its underlying path over the 60 days, t = 0 is 59 days ago, t = 59 is today)
    that model.js turns into daily search-interest and social-mention numbers with seeded noise,
    so the demo looks the same on every load. */
@@ -6,32 +7,33 @@
   "use strict";
 
   var businessTypes = [
-    { id: "cafe", label: "Café or bakery", noun: "café",
-      unit: "orders of the special and sell-through (sold ÷ made)",
-      channel: "Instagram Reel", feature: "on your counter board" },
-    { id: "restaurant", label: "Restaurant or food truck", noun: "restaurant",
-      unit: "dishes sold per service and leftover portions",
-      channel: "Instagram Reel and Google Business post", feature: "on your specials board" },
-    { id: "boutique", label: "Clothing boutique", noun: "boutique",
-      unit: "units sold and sell-through by size",
-      channel: "Instagram Reel or TikTok", feature: "in your window and on the front table" },
-    { id: "online", label: "Online shop", noun: "online shop",
+    { id: "pcshop", label: "Computer parts shop", noun: "computer parts shop",
+      unit: "units sold and sell-through (sold ÷ stocked)",
+      channel: "TikTok or Instagram Reel", feature: "on your front display and website banner" },
+    { id: "online", label: "Online electronics store", noun: "online electronics store",
       unit: "product-page views, add-to-cart rate and orders",
       channel: "TikTok and an email to your list", feature: "at the top of your homepage" },
-    { id: "salon", label: "Beauty salon or spa", noun: "salon",
-      unit: "bookings of the service and add-on rate",
-      channel: "Instagram Reel with a before-and-after", feature: "on your booking page and at reception" },
-    { id: "gift", label: "Gift or lifestyle store", noun: "gift store",
-      unit: "units sold and average basket size",
-      channel: "Instagram Reel and a window sign", feature: "by the till and in the window" }
+    { id: "builder", label: "Custom PC builder", noun: "PC-building service",
+      unit: "build enquiries, quotes sent and builds booked",
+      channel: "YouTube Short or TikTok", feature: "as the featured build on your site" },
+    { id: "repair", label: "Computer and phone repair shop", noun: "repair shop",
+      unit: "bookings of the service and parts add-on rate",
+      channel: "Instagram Reel or Facebook post", feature: "on your counter and booking page" },
+    { id: "gaming", label: "Gaming café or esports lounge", noun: "gaming café",
+      unit: "hours booked and upgrade add-ons sold",
+      channel: "TikTok clip and a post in your Discord", feature: "on your booking page and at the front desk" },
+    { id: "resale", label: "Used-electronics reseller", noun: "resale business",
+      unit: "listings sold, days to sell and margin per item",
+      channel: "TikTok clip linked to your listings", feature: "at the top of your marketplace listings" }
   ];
 
+  // Electronics stock costs more than most small-business tests, so the budget bands are wider.
   var budgets = [
-    { id: "low", label: "Low", hint: "under $200", promo: null, spend: "small test budget",
-      scale: "double the batch for the following weekend" },
-    { id: "medium", label: "Medium", hint: "$200–$1,000", promo: "$50–$150", spend: "few hundred dollars",
-      scale: "extend it for another two weeks and keep the best-selling variation" },
-    { id: "high", label: "High", hint: "$1,000+", promo: "$500 or more", spend: "larger budget",
+    { id: "low", label: "Low", hint: "under $1,000", promo: null, spend: "small test budget",
+      scale: "double your order for the following weekend" },
+    { id: "medium", label: "Medium", hint: "$1,000–$5,000", promo: "$100–$300", spend: "next few thousand dollars",
+      scale: "extend it for another two weeks and keep the best-selling option" },
+    { id: "high", label: "High", hint: "$5,000+", promo: "$1,000 or more", spend: "larger budget",
       scale: "make it a permanent line and widen where you sell it" }
   ];
 
@@ -39,93 +41,93 @@
 
   var trends = [
     {
-      id: "ube", name: "Ube drinks and desserts", short: "ube", category: "Food & drink",
-      description: "Purple-yam flavour moving from Filipino bakeries into mainstream lattes, soft serve and pastries.",
-      story: "Filipino bakeries started this; recipe videos are now pulling it onto mainstream café menus.",
+      id: "nextgen", name: "Next-gen graphics cards", short: "next-gen GPUs", category: "Graphics cards",
+      description: "A new generation of graphics cards is launching, and gamers are researching specs, prices and stock dates.",
+      story: "Launch announcements and leaked benchmarks started this; review videos are now pulling in buyers who were waiting.",
       seed: 11, noise: 2.2, weekly: 1.6, mentionsPerPoint: 6,
       shape: function (t) { return 18 + 40 * Math.pow(t / 59, 2.2); },
       ideas: {
-        cafe:       { fit: "core", offer: "an ube latte", show: "an ube latte being poured, purple swirl and all" },
-        restaurant: { fit: "core", offer: "an ube dessert special", show: "the ube dessert being plated" },
-        boutique:   { fit: "low",  offer: "style a purple, ube-inspired outfit for your feed", show: "a purple, ube-inspired outfit" },
-        online:     { fit: "side", offer: "a limited purple 'ube' colourway of a bestseller", show: "the purple colourway next to an ube drink" },
-        salon:      { fit: "side", offer: "an ube-purple nail colour of the week", show: "a fresh set of ube-purple nails" },
-        gift:       { fit: "side", offer: "an ube snack gift box", show: "the ube gift box being packed" }
+        pcshop:  { fit: "core", offer: "a pre-order list for next-gen graphics cards", show: "a next-gen card being unboxed, with its benchmark numbers" },
+        online:  { fit: "core", offer: "a next-gen graphics card page with pre-orders", show: "a side-by-side benchmark of next-gen and current cards" },
+        builder: { fit: "core", offer: "a next-gen GPU showcase build", show: "a time-lapse of the showcase build coming together" },
+        repair:  { fit: "side", offer: "a GPU upgrade-and-install service", show: "a frame-rate test before and after a GPU install" },
+        gaming:  { fit: "core", offer: "next-gen GPU stations at a premium hourly rate", show: "players trying the new cards for the first time" },
+        resale:  { fit: "side", offer: "trade-in offers for people upgrading to next-gen cards", show: "what an old card is worth on trade-in" }
       }
     },
     {
-      id: "pistachio", name: "Pistachio cream desserts", short: "pistachio cream", category: "Food & drink",
-      description: "Pistachio-cream fillings in chocolate bars, croissants and drinks after a fast viral climb.",
-      story: "A viral run of pistachio-filled chocolate pushed it into croissants, lattes and gelato. The climb has stopped, but interest is still high.",
+      id: "handheld", name: "Handheld gaming PCs", short: "handheld PCs", category: "Gaming",
+      description: "Pocket-sized gaming PCs that play the full PC game library, after a fast run of launches and reviews.",
+      story: "A run of new models and holiday reviews pushed interest up fast. The climb has stopped, but interest is still high.",
       seed: 23, noise: 2.0, weekly: 1.4, mentionsPerPoint: 9,
       shape: function (t) { return 24 + 54 * logistic(t, 26, 5) - 0.025 * Math.pow(Math.max(0, t - 48), 2); },
       ideas: {
-        cafe:       { fit: "core", offer: "a pistachio cream croissant", show: "a pistachio cream croissant being cut open" },
-        restaurant: { fit: "core", offer: "a pistachio cream dessert", show: "the dessert being filled with pistachio cream" },
-        boutique:   { fit: "low",  offer: "a pistachio-green styling post", show: "pistachio-green pieces styled together" },
-        online:     { fit: "side", offer: "a pistachio-green colourway of a bestseller", show: "the pistachio-green version being unboxed" },
-        salon:      { fit: "side", offer: "a pistachio-green nail colour of the week", show: "a pistachio-green manicure" },
-        gift:       { fit: "core", offer: "pistachio sweets gift boxes", show: "a pistachio gift box being opened" }
+        pcshop:  { fit: "core", offer: "handheld gaming PC accessories", show: "a handheld kitted out with its best accessories" },
+        online:  { fit: "core", offer: "handheld gaming PC bundles", show: "a handheld bundle being unboxed" },
+        builder: { fit: "side", offer: "a handheld set-up and tuning service", show: "a handheld being tuned for longer battery life" },
+        repair:  { fit: "core", offer: "handheld screen and stick-drift repairs", show: "a stick-drift repair in under a minute" },
+        gaming:  { fit: "side", offer: "handheld rentals in your lounge", show: "friends playing on handhelds in your lounge" },
+        resale:  { fit: "core", offer: "refurbished handheld gaming PCs", show: "a refurbished handheld being tested" }
       }
     },
     {
-      id: "barrel", name: "Barrel-leg jeans", short: "barrel-leg jeans", category: "Fashion",
-      description: "Curved denim that's wide through the knee, picking up where wide-leg and straight fits left off.",
-      story: "Fashion press and try-on videos are pushing curved denim as the next fit after wide-leg.",
+      id: "aivram", name: "High-VRAM GPUs for local AI", short: "high-VRAM GPUs", category: "AI hardware",
+      description: "Graphics cards with 16 GB or more of video memory, bought to run AI models at home rather than in the cloud.",
+      story: "AI models that run on home PCs made video memory the first spec people ask about, and demand is climbing steadily.",
       seed: 37, noise: 2.0, weekly: 1.8, mentionsPerPoint: 5,
       shape: function (t) { return 28 + 0.5 * t; },
       ideas: {
-        cafe:       { fit: "low",  offer: "a 'what our team is wearing' post featuring barrel-leg jeans", show: "your team's barrel-leg looks behind the counter" },
-        restaurant: { fit: "low",  offer: "a staff-style post featuring barrel-leg jeans", show: "your team's barrel-leg looks during service" },
-        boutique:   { fit: "core", offer: "barrel-leg jeans in two washes", show: "a try-on of barrel-leg jeans styled three ways" },
-        online:     { fit: "core", offer: "barrel-leg jeans in your core sizes", show: "a try-on showing the barrel-leg fit" },
-        salon:      { fit: "low",  offer: "a 'new jeans, new hair' styling post", show: "a fresh cut styled with barrel-leg jeans" },
-        gift:       { fit: "side", offer: "denim care kits and iron-on patches", show: "a denim care kit in action" }
+        pcshop:  { fit: "core", offer: "16 GB+ graphics cards for local AI", show: "an AI model running on a 16 GB card" },
+        online:  { fit: "core", offer: "a 'GPUs for local AI' collection page", show: "a quick test of an AI model on each card" },
+        builder: { fit: "core", offer: "a local-AI workstation build", show: "the workstation generating images with no internet" },
+        repair:  { fit: "side", offer: "an 'is my PC AI-ready?' check and upgrade", show: "a PC check showing whether it can run local AI" },
+        gaming:  { fit: "low",  offer: "a 'try local AI' night on your stations", show: "players trying an AI image generator on your PCs" },
+        resale:  { fit: "core", offer: "used high-VRAM cards tested for AI", show: "a used card passing an AI stress test" }
       }
     },
     {
-      id: "mesh", name: "Mesh ballet flats", short: "mesh flats", category: "Fashion",
-      description: "See-through mesh flats that spread fast over the summer and are now losing steam.",
-      story: "A summer hit. Searches began falling as the weather turned, and social posts are moving on.",
+      id: "mining", name: "Used ex-mining GPUs", short: "ex-mining GPUs", category: "Resale",
+      description: "Ex-crypto-mining graphics cards that flooded resale sites at low prices, now losing appeal as new cards arrive.",
+      story: "Low prices on ex-mining cards drew a rush of bargain hunters, but searches are fading as buyers wait for the new generation.",
       seed: 41, noise: 2.0, weekly: 1.5, mentionsPerPoint: 7,
       shape: function (t) { return t < 10 ? 50 + 2.2 * t : 22 + 50 * Math.exp(-(t - 10) / 35); },
       ideas: {
-        cafe:       { fit: "low",  offer: "a light-hearted 'spot the mesh flats' post", show: "customers' shoes (with permission)" },
-        restaurant: { fit: "low",  offer: "a light-hearted 'spot the mesh flats' post", show: "guests' shoes (with permission)" },
-        boutique:   { fit: "core", offer: "mesh ballet flats", show: "mesh flats styled with socks for colder days" },
-        online:     { fit: "core", offer: "mesh ballet flats", show: "mesh flats styled with socks for colder days" },
-        salon:      { fit: "side", offer: "a 'flats-ready' pedicure package", show: "a pedicure finished for flats season" },
-        gift:       { fit: "side", offer: "mesh-flats-and-socks gift sets", show: "a flats-and-socks gift set" }
+        pcshop:  { fit: "side", offer: "tested ex-mining graphics cards", show: "an ex-mining card passing a stress test" },
+        online:  { fit: "side", offer: "ex-mining cards with a 90-day warranty", show: "how you test each ex-mining card" },
+        builder: { fit: "side", offer: "budget builds with tested ex-mining cards", show: "a budget build with an ex-mining card" },
+        repair:  { fit: "core", offer: "fan and thermal-paste refreshes for ex-mining cards", show: "a card's temperatures before and after a refresh" },
+        gaming:  { fit: "low",  offer: "a 'what's inside our stations' post", show: "your stations and the parts inside them" },
+        resale:  { fit: "core", offer: "ex-mining graphics cards", show: "an ex-mining card being cleaned and tested" }
       }
     },
     {
-      id: "barrier", name: "Skin-barrier skincare", short: "skin-barrier care", category: "Beauty",
-      description: "Ceramide creams and gentle routines that repair the skin barrier: a steady, year-round favourite.",
-      story: "Ceramides and 'barrier repair' are a steady year-round search, with small swings from week to week.",
+      id: "ssd", name: "NVMe SSD upgrades", short: "SSD upgrades", category: "Storage",
+      description: "Swapping in a fast NVMe SSD to speed up an older PC or laptop: a steady, year-round upgrade.",
+      story: "Storage upgrades are a steady year-round search, with small swings around weekends.",
       seed: 53, noise: 1.8, weekly: 2.2, mentionsPerPoint: 4,
       shape: function (t) { return 50 + Math.sin(t / 9); },
       ideas: {
-        cafe:       { fit: "low",  offer: "a cross-promotion with a local skin-care studio", show: "a winter skin tip from a local skin-care pro" },
-        restaurant: { fit: "low",  offer: "a cross-promotion with a local skin-care studio", show: "a winter skin tip from a local skin-care pro" },
-        boutique:   { fit: "side", offer: "barrier balms at the till", show: "a barrier balm next to your winter knits" },
-        online:     { fit: "core", offer: "a 3-step barrier-repair routine bundle", show: "the routine being applied, step by step" },
-        salon:      { fit: "core", offer: "a barrier-repair facial", show: "a before-and-after of the barrier-repair facial" },
-        gift:       { fit: "side", offer: "gentle skincare gift sets", show: "a skincare gift set being wrapped" }
+        pcshop:  { fit: "core", offer: "NVMe SSD upgrade kits", show: "a load-time test before and after an SSD swap" },
+        online:  { fit: "core", offer: "an NVMe SSD and cloning-kit bundle", show: "a laptop booting before and after the upgrade" },
+        builder: { fit: "side", offer: "a storage upgrade add-on for every build", show: "game load times on a fast NVMe drive" },
+        repair:  { fit: "core", offer: "an SSD upgrade and data-transfer service", show: "an old laptop made fast again with an SSD" },
+        gaming:  { fit: "side", offer: "faster-loading stations", show: "a game loading on your upgraded stations" },
+        resale:  { fit: "side", offer: "laptops refreshed with new NVMe SSDs", show: "a refurbished laptop booting in seconds" }
       }
     },
     {
-      id: "pickleball", name: "Pickleball gear and style", short: "pickleball", category: "Lifestyle",
-      description: "Paddles, bags and court outfits. Still a big hobby, but online buzz is easing after a long boom.",
-      story: "Still widely played, but buzz is easing after a long boom, and gear searches are drifting down.",
+      id: "prevgen", name: "Previous-gen graphics cards", short: "previous-gen GPUs", category: "Graphics cards",
+      description: "Last generation's graphics cards. Still good value, but buyers are holding off for new cards and the price cuts that follow.",
+      story: "Interest is drifting down as buyers wait for next-gen launches and the price cuts that usually come after them.",
       seed: 67, noise: 2.0, weekly: 2.6, mentionsPerPoint: 3,
       shape: function (t) { return 70 - 0.4 * t; },
       ideas: {
-        cafe:       { fit: "side", offer: "a post-game smoothie deal for local players", show: "players stopping by after a game" },
-        restaurant: { fit: "side", offer: "a league-night deal for local pickleball players", show: "a table of players after a match" },
-        boutique:   { fit: "side", offer: "court-ready outfits", show: "an outfit that works on court and after" },
-        online:     { fit: "core", offer: "pickleball paddle and bag bundles", show: "a paddle and bag bundle being unboxed" },
-        salon:      { fit: "side", offer: "a post-game recovery massage add-on", show: "a recovery treatment after a match" },
-        gift:       { fit: "core", offer: "pickleball gift bundles", show: "a pickleball gift bundle being put together" }
+        pcshop:  { fit: "core", offer: "previous-generation graphics cards", show: "the best-value previous-gen card right now" },
+        online:  { fit: "core", offer: "previous-generation graphics cards", show: "a price-per-frame comparison of previous-gen cards" },
+        builder: { fit: "core", offer: "value builds with previous-gen cards", show: "a value build with a previous-gen card" },
+        repair:  { fit: "low",  offer: "a 'should you upgrade yet?' check-up post", show: "a quick upgrade check on a customer's PC" },
+        gaming:  { fit: "side", offer: "older stations at a lower hourly rate", show: "your value stations" },
+        resale:  { fit: "core", offer: "used previous-generation graphics cards", show: "a used card's frame rates in today's games" }
       }
     }
   ];

@@ -44,6 +44,10 @@
   function fmtRange(a, b) { return fmtDay(a) + " – " + fmtDay(b); }
   function pct(x) { var v = Math.round(x * 100); return (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(v) + "%"; }
   function cap(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
+  // For names used mid-sentence: lowercase the first letter only when it starts an ordinary word,
+  // so abbreviations like "NVMe", "GPUs" and "AI" keep their capitals.
+  function lowerName(s) { return /^[A-Z][a-z]/.test(s) ? s.charAt(0).toLowerCase() + s.slice(1) : s; }
+  function aOrAn(s) { return (/^[aeiou]/i.test(s) ? "an " : "a ") + s; }
 
   /* ---------- simulated history ---------- */
   function simulate(trend, today) {
@@ -108,7 +112,7 @@
     var pace = Math.abs(slope) < 0.15 ?"has been roughly flat (" + (slope >= 0 ? "+" : "−") + Math.abs(slope).toFixed(2) + " points a day)"
       : "has been " + (slope > 0 ? "rising" : "falling") + " by about " + Math.abs(slope).toFixed(1) + " points a day";
     var parts = [
-      "Over the last " + FIT_DAYS + " days, search interest in " + trend.name.toLowerCase() + " " + pace + ".",
+      "Over the last " + FIT_DAYS + " days, search interest in " + lowerName(trend.name) + " " + pace + ".",
       "The forecast starts from today's smoothed level of " + Math.round(fc.level) + " and carries that pace forward, " +
         "but lets it fade by 10% each day (a damped trend), so the line levels off instead of running away.",
       "That gives about " + Math.round(fc.end) + " by " + fmtShort(endDate) + " (" + pct(fc.change) + " on today).",
@@ -141,7 +145,7 @@
   function recommend(ctx) {
     var trend = ctx.trend, fc = ctx.fc, biz = ctx.biz, b = ctx.budget, today = ctx.today;
     var idea = trend.ideas[biz.id], stance = stanceFor(ctx.status, fc);
-    var altName = ctx.alt ? ctx.alt.name.toLowerCase() : "a rising trend from the list";
+    var altName = ctx.alt ? lowerName(ctx.alt.name) : "a rising trend from the list";
     var h = fc.horizon, endDate = addDays(today, h), soon = addDays(today, 2);
     var wk = weekendFrom(today);
     var firstSale = stance === "act" && b.id === "low" ? wk.start : soon;
@@ -152,17 +156,17 @@
     /* 1. The offer */
     if (idea.fit === "low" && stance === "cool") {
       recs.push({ tag: "Offer", title: "Skip " + trend.short + " for now",
-        what: "Interest is falling and it isn't a natural fit for a " + biz.noun + ", so it's not worth stock, staff time or ad money right now.",
+        what: "Interest is falling and it isn't a natural fit for " + aOrAn(biz.noun) + ", so it's not worth stock, staff time or ad money right now.",
         when: "This week", measure: "Nothing to track: save the effort for a rising trend" });
     } else if (idea.fit === "low") {
       recs.push({ tag: "Offer", title: "Borrow the buzz: " + idea.offer,
-        what: "It isn't a natural product for a " + biz.noun + ", so don't stock it. Use the trend to get attention, then point people to what you already sell." +
+        what: "It isn't a natural product for " + aOrAn(biz.noun) + ", so don't stock it. Use the trend to get attention, then point people to what you already sell." +
           (b.id === "high" ? " With a bigger budget, team up with a nearby business that does sell it and promote each other." : ""),
         when: "One post, on " + fmtDay(postDay), measure: "Reach and saves compared with your average post, plus profile visits" });
     } else if (stance === "act") {
       recs.push(b.id === "low"
         ? { tag: "Offer", title: "Test " + idea.offer + " for one weekend",
-            what: "Make or order only what you can sell in one weekend, and feature it " + biz.feature + ". Keep it simple: one version, one price.",
+            what: "Stock or set up only what you can sell in one weekend, and feature it " + biz.feature + ". Keep it simple: one option, one price.",
             when: "This weekend: " + fmtRange(wk.start, wk.end), measure: unit }
         : b.id === "medium"
         ? { tag: "Offer", title: "Run " + idea.offer + " for two weeks",
@@ -218,7 +222,7 @@
             when: "Switch on " + fmtDay(soon), measure: "Cost per order on each, side by side" }
         : b.id === "medium" && !skip
         ? { tag: "Promote", title: "Offer the bundle to existing customers first",
-            what: "Tell your regulars through " + biz.channel + " and your loyalty list. No paid ads: a cooling trend rarely pays back ad spend.",
+            what: "Tell your regulars first, by email, your loyalty list or your usual social posts. No paid ads: a cooling trend rarely pays back ad spend.",
             when: "Announce on " + fmtDay(soon), measure: "Redemptions from existing customers" }
         : { tag: "Promote", title: "Mention it, don't make a campaign",
             what: skip ? "If customers ask about " + trend.short + ", answer in a Story, but don't plan content around it." :
@@ -287,6 +291,6 @@
     HISTORY_DAYS: HISTORY_DAYS, FIT_DAYS: FIT_DAYS, DAMPING: DAMPING,
     build: build, simulate: simulate, summarize: summarize, classify: classify,
     forecast: forecast, explainForecast: explainForecast, recommend: recommend, bestRising: bestRising,
-    util: { mean: mean, max: max, addDays: addDays, fmtShort: fmtShort, fmtDay: fmtDay, pct: pct, startOfDay: startOfDay }
+    util: { lowerName: lowerName, aOrAn: aOrAn, mean: mean, max: max, addDays: addDays, fmtShort: fmtShort, fmtDay: fmtDay, pct: pct, startOfDay: startOfDay }
   };
 })(typeof window !== "undefined" ? window : globalThis);

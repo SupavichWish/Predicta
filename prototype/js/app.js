@@ -10,7 +10,7 @@
 
   var today = U.startOfDay(new Date());
   var items = M.build(D, today);
-  var state = { trendId: items[0].trend.id, horizon: 14, biz: "cafe", budget: "low" };
+  var state = { trendId: items[0].trend.id, horizon: 14, biz: "pcshop", budget: "low" };
 
   var $ = function (id) { return document.getElementById(id); };
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
@@ -272,7 +272,7 @@
     else if (sc - mc > 0.04) social = mc < 0 ? ". Over the last month, mentions have fallen faster than search, an early sign that interest is fading. "
                                              : ". Over the last month, mentions have grown more slowly than search. ";
     $("d-history").textContent =
-      "Over the past 60 days, search interest in " + t.name.toLowerCase() + " went from about " + Math.round(s.start) + " to " + Math.round(s.now) +
+      "Over the past 60 days, search interest in " + U.lowerName(t.name) + " went from about " + Math.round(s.start) + " to " + Math.round(s.now) +
       " (" + U.pct(change) + "), peaking at " + Math.round(s.peak) + " on " + U.fmtShort(s.peakDate) + ". " +
       "Social mentions went from about " + Math.round(s.mentionsStart).toLocaleString("en-US") + " to " + Math.round(s.mentionsNow).toLocaleString("en-US") +
       " a day (" + U.pct(mChange) + ")" + social + t.story;
@@ -298,7 +298,7 @@
                             alt: M.bestRising(items, it.trend.id, biz.id, state.horizon) });
     var stanceText = { act: "it's rising and the forecast keeps climbing, so act now", peak: "it's near its high, so move fast but keep stock light",
                        steady: "it's steady, so build it in calmly", cool: "it's cooling, so test cheaply and protect your cash" }[res.stance];
-    $("rec-context").innerHTML = "For a <b>" + esc(biz.label.toLowerCase()) + "</b> on a <b>" + esc(b.label.toLowerCase()) + " budget (" + esc(b.hint) + ")</b>, " +
+    $("rec-context").innerHTML = "For " + U.aOrAn(biz.label.toLowerCase()).replace(/^(an?) (.*)$/, function (_, art, rest) { return art + " <b>" + esc(rest); }) + "</b> on a <b>" + esc(b.label.toLowerCase()) + " budget (" + esc(b.hint) + ")</b>, " +
       "using the <b>" + state.horizon + "-day forecast</b>: " + esc(stanceText) + ".";
     restartAnim($("rec-context"), "bump");
     $("recs").innerHTML = res.items.map(function (r, i) {
