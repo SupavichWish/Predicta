@@ -319,9 +319,9 @@
 
     var defs = el("defs", {}, svg);
     var lg = el("linearGradient", { id: "line-grad", x1: "0", x2: "1", y1: "0", y2: "0" }, defs);
-    el("stop", { offset: "0", "stop-color": "#b48cff" }, lg); el("stop", { offset: "1", "stop-color": "#5a2fd0" }, lg);
+    el("stop", { offset: "0", "stop-color": "#7a45ff" }, lg); el("stop", { offset: "1", "stop-color": "#3a0fb0" }, lg);
     var ag = el("linearGradient", { id: "area-fill", x1: "0", x2: "0", y1: "0", y2: "1" }, defs);
-    el("stop", { offset: "0", "stop-color": "#8f5cff", "stop-opacity": ".22" }, ag); el("stop", { offset: "1", "stop-color": "#8f5cff", "stop-opacity": "0" }, ag);
+    el("stop", { offset: "0", "stop-color": "#5a24e6", "stop-opacity": ".26" }, ag); el("stop", { offset: "1", "stop-color": "#5a24e6", "stop-opacity": "0" }, ag);
 
     var g = el("g", {}, svg);
     for (var v = 0; v <= yMax; v += step) {
