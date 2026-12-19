@@ -11,6 +11,8 @@
 <link rel="stylesheet" href="css/styles.css">
 <!-- Logos, favicon and product name come from brand/brand.js -->
 <script src="brand/brand.js"></script>
+<!-- Demo sign-in: sends visitors who are not signed in to login.html (see js/auth.js) -->
+<script src="js/auth.js" data-require-login></script>
 </head>
 <body>
 <!-- Short logo intro on the first visit of a session; filled in from brand/brand.js -->
@@ -28,6 +30,7 @@
       <span class="sim-badge" title="All numbers on this page are generated for the demo">
         <span class="dot" aria-hidden="true"></span>Simulated data
       </span>
+      <span id="account"></span>
     </span>
   </div>
   <div class="topbar-line" aria-hidden="true"></div>

@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<base href="/prototype/">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Login log · Predicta Prototype</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="css/styles.css">
+<script src="brand/brand.js"></script>
+<script src="js/auth.js" data-require-login></script>
+</head>
+<body>
+<div class="glow glow-a" aria-hidden="true"></div>
+<div class="glow glow-b" aria-hidden="true"></div>
+
+<header class="topbar">
+  <div class="wrap topbar-in">
+    <a class="brand" id="brand" href="/prototype" aria-label="Predicta prototype dashboard"></a>
+    <span class="topbar-right">
+      <a class="back-link" href="/prototype">← Dashboard</a>
+      <span id="account"></span>
+    </span>
+  </div>
+  <div class="topbar-line" aria-hidden="true"></div>
+</header>
+
+<main class="wrap log-page">
+  <div class="log-head">
+    <div>
+      <h1>Login log</h1>
+      <p class="muted">Every sign-in, failed try, pause and sign-out on this device, newest first.</p>
+    </div>
+    <div class="log-actions">
+      <button type="button" class="btn-ghost" id="export">Export CSV</button>
+      <button type="button" class="btn-ghost danger" id="clear">Clear log</button>
+    </div>
+  </div>
+
+  <div class="stats log-stats" id="log-stats"></div>
+
+  <div class="log-tools">
+    <div class="seg plain" id="log-filter" role="group" aria-label="Show events">
+      <button type="button" data-f="all" aria-pressed="true">All</button>
+      <button type="button" data-f="ok" aria-pressed="false">Sign-ins</button>
+      <button type="button" data-f="fail" aria-pressed="false">Failed</button>
+      <button type="button" data-f="out" aria-pressed="false">Sign-outs</button>
+    </div>
+    <span class="muted log-count" id="log-count" aria-live="polite"></span>
+  </div>
+
+  <div class="log-card">
+    <table class="log-table">
+      <thead><tr><th scope="col">Time</th><th scope="col">Account</th><th scope="col">Event</th><th scope="col">Device</th><th scope="col">Details</th></tr></thead>
+      <tbody id="log-body"></tbody>
+    </table>
+    <p class="log-empty" id="log-empty" hidden>No events to show.</p>
+  </div>
+
+  <p class="demo-note">Demo log: kept in this browser only (the newest 200 events). Passwords are never recorded, only the username that was typed.</p>
+</main>
+
+<script src="js/log.js"></script>
+</body>
+</html>
