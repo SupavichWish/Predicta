@@ -92,24 +92,6 @@
     setTimeout(finish, 1900);
   }
 
-  /* ---------- ticker ---------- */
-  function renderTicker() {
-    var one = items.map(function (it) {
-      var s = it.summary, c = s.now / s.monthAgo - 1;
-      return '<button type="button" class="tick" data-id="' + it.trend.id + '">' +
-        '<span class="t-st">' + it.status + "</span><b>" + esc(it.trend.name) + "</b>" +
-        '<span class="t-' + chgClass(c) + '">' + arrow(c) + " " + U.pct(c) + "</span></button>";
-    }).join("");
-    // Two copies make the loop seamless; the second copy is for looks only.
-    $("ticker").innerHTML = '<div class="ticker-set">' + one + '</div><div class="ticker-set" aria-hidden="true">' + one.replace(/<button /g, '<button tabindex="-1" ') + "</div>";
-    Array.prototype.forEach.call($("ticker").querySelectorAll(".tick"), function (b) {
-      b.addEventListener("click", function () {
-        selectTrend(b.dataset.id, false);
-        $("detail").scrollIntoView({ behavior: reduceMotion.matches ? "auto" : "smooth", block: "start" });
-      });
-    });
-  }
-
   /* ---------- scroll reveal, card tilt, ripples ---------- */
   function initReveal() {
     var els = Array.prototype.slice.call(document.querySelectorAll(".q, .maker"));
@@ -137,7 +119,7 @@
   function initRipples() {
     document.addEventListener("pointerdown", function (e) {
       if (reduceMotion.matches) return;
-      var host = e.target.closest(".trend, .seg button, .tick"); if (!host) return;
+      var host = e.target.closest(".trend, .seg button"); if (!host) return;
       var r = host.getBoundingClientRect(), size = Math.max(r.width, r.height) * 2, dot = document.createElement("span");
       dot.className = "ripple";
       dot.style.cssText = "width:" + size + "px;height:" + size + "px;left:" + (e.clientX - r.left - size / 2) + "px;top:" + (e.clientY - r.top - size / 2) + "px";
@@ -419,7 +401,6 @@
   applyBrand();
   runIntro();
   initControls();
-  renderTicker();
   renderList();
   renderDetail(false);
   initReveal();

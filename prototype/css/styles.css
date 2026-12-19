@@ -92,21 +92,8 @@ button, select { font: inherit; color: inherit; }
 .splash .bar i { display: block; height: 100%; width: 100%; background: linear-gradient(90deg, var(--purple), var(--purple-400)); transform-origin: left; animation: wipe 1.1s .5s var(--ease) both; }
 .splash.out { opacity: 0; transform: scale(1.06); visibility: hidden; pointer-events: none; }
 
-/* ---------- Ticker ---------- */
-.ticker { position: relative; overflow: hidden; background: linear-gradient(90deg, var(--purple-900), var(--purple-700), var(--purple-900)); color: #fff; font-size: .82rem;
-  -webkit-mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent); mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent); }
-.ticker-track { display: flex; width: max-content; animation: marquee 38s linear infinite; }
-.ticker:hover .ticker-track, .ticker:focus-within .ticker-track { animation-play-state: paused; }
-.ticker-set { display: flex; }
-.tick { position: relative; overflow: hidden; }
 /* While the logo intro plays, hold every page animation at its start so it plays once the intro clears */
 body.intro > :not(.splash), body.intro > :not(.splash) * { animation-play-state: paused !important; }
-@keyframes marquee { to { transform: translateX(-50%); } }
-.tick { display: inline-flex; align-items: center; gap: 8px; padding: 9px 22px; border: 0; background: none; color: inherit; cursor: pointer; white-space: nowrap; font-size: inherit; border-right: 1px solid rgba(255, 255, 255, .14); transition: background .2s; }
-.tick:hover { background: rgba(255, 255, 255, .1); }
-.tick b { font-weight: 700; }
-.tick .t-up { color: #7ef0b8; } .tick .t-down { color: #ffaac0; } .tick .t-flat { color: #d9c8ff; }
-.tick .t-st { font-size: .68rem; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; padding: 2px 7px; border-radius: 999px; background: rgba(255, 255, 255, .16); }
 
 .sim-badge {
   display: inline-flex; align-items: center; gap: 7px; flex: none;
@@ -391,7 +378,5 @@ select:focus { border-color: var(--purple); box-shadow: 0 0 0 4px var(--accent-s
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
   .glow, .maker-orbs, .brand::after { display: none; }
-  .ticker { overflow-x: auto; -webkit-mask-image: none; mask-image: none; }
-  .ticker-track { animation: none !important; }
   .scroll-reveal { opacity: 1; transform: none; }
 }
