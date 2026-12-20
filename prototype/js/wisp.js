@@ -27,8 +27,7 @@
 
   A.greet = function () {
     var c = ctx();
-    return ["Hi, I'm Wisp. I explain the reasoning behind RiskSync's suggestions, so you can decide whether you agree with them.",
-      "Right now RiskSync recommends " + b(c.rec.name) + " with the payout " + (c.delayed ? "delayed" : "on schedule") + " and a " + b(baht(c.reserve)) + " reserve. Ask me why, or pick a question below."];
+    return ["Right now RiskSync recommends " + b(c.rec.name) + " with the payout " + (c.delayed ? "delayed" : "on schedule") + " and a " + b(baht(c.reserve)) + " reserve. Ask me why, or pick a question below."];
   };
 
   A.why = function () {
@@ -222,10 +221,9 @@
   }
 
   /* ---------- the chat panel ---------- */
-  var AVATAR = '<svg viewBox="0 0 32 32" aria-hidden="true">' +
-    '<path d="M16 3c2.6 3.3 7.5 7 7.5 13.2A7.5 7.5 0 0 1 16 23.7a7.5 7.5 0 0 1-7.5-7.5c0-2.6 1.3-4.6 3-5.9-.2 2 .8 3.4 2.2 3.8C13 10.6 14 6.6 16 3Z" fill="#6a33f0"/>' +
-    '<path d="M11 24.5c1.4 1.8 3 3 5 4.5 2-1.5 3.6-2.7 5-4.5" fill="none" stroke="#b49cf5" stroke-width="1.6" stroke-linecap="round" opacity=".7"/>' +
-    '<circle cx="13.4" cy="17" r="1.3" fill="#fff"/><circle cx="18.6" cy="17" r="1.3" fill="#fff"/></svg>';
+  /* Wisp's look: a glowing orb with eyes that blink (all CSS, see .orb in css/styles.css) */
+  var AVATAR = '<span class="orb" aria-hidden="true"><i class="orb-eye"></i><i class="orb-eye"></i></span>';
+  var SEND = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 12h13M12 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
   var root = document.createElement("div");
   root.className = "wisp";
@@ -233,14 +231,18 @@
     '<button type="button" class="wisp-fab" id="wisp-fab" aria-expanded="false" aria-controls="wisp-panel">' +
       '<span class="wisp-av">' + AVATAR + '</span><span class="wisp-fab-label">Ask Wisp</span><span class="wisp-badge" id="wisp-badge" hidden>1</span></button>' +
     '<section class="wisp-panel" id="wisp-panel" role="dialog" aria-label="Wisp, contextual advisor" hidden>' +
+      '<div class="wisp-sky" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>' +
       '<header class="wisp-head"><span class="wisp-av lg">' + AVATAR + '</span>' +
-        '<div><b>Wisp</b><span>Contextual AI advisor · demo</span></div>' +
-        '<button type="button" class="wisp-x" id="wisp-x" aria-label="Close Wisp">✕</button></header>' +
-      '<div class="wisp-log" id="wisp-log" aria-live="polite"></div>' +
+        '<div><b>Wisp</b><span><i class="live" aria-hidden="true"></i>Contextual advisor · reading this page</span></div>' +
+        '<button type="button" class="wisp-x" id="wisp-x" aria-label="Close Wisp"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button></header>' +
+      '<div class="wisp-log" id="wisp-log" aria-live="polite">' +
+        '<div class="wisp-hello"><span class="wisp-av xl">' + AVATAR + '</span><h3>Hi, I\'m Wisp</h3>' +
+        '<p>I explain the assumptions and trade-offs behind RiskSync\'s suggestions, so you can decide with your eyes open.</p></div>' +
+      '</div>' +
       '<div class="wisp-chips" id="wisp-chips"></div>' +
-      '<form class="wisp-form" id="wisp-form"><input id="wisp-in" type="text" autocomplete="off" placeholder="Ask about the recommendation…" aria-label="Ask Wisp a question" maxlength="200">' +
-        '<button type="submit" aria-label="Send">➤</button></form>' +
-      '<p class="wisp-foot">Demo: answers are worked out from this page\'s numbers in your browser. No live AI model, nothing sent anywhere.</p>' +
+      '<form class="wisp-form" id="wisp-form"><div class="wisp-input"><input id="wisp-in" type="text" autocomplete="off" placeholder="Ask Wisp anything about this plan…" aria-label="Ask Wisp a question" maxlength="200">' +
+        '<button type="submit" aria-label="Send">' + SEND + '</button></div></form>' +
+      '<p class="wisp-foot">Demo advisor · answers are worked out from this page\'s numbers in your browser, with no live AI model.</p>' +
     "</section>";
   document.body.appendChild(root);
 
@@ -255,7 +257,7 @@
   function addBot(parts, done) {
     busy = true;
     var typing = document.createElement("div");
-    typing.className = "wm wm-bot typing"; typing.innerHTML = '<span class="wisp-av sm">' + AVATAR + '</span><div class="wb"><i></i><i></i><i></i></div>';
+    typing.className = "wm wm-bot typing"; typing.innerHTML = '<span class="wisp-av sm">' + AVATAR + '</span><div class="wb"><span class="think">Wisp is thinking</span><i></i><i></i><i></i></div>';
     log.appendChild(typing); scroll();
     var delay = S.reduceMotion.matches ? 50 : 450 + Math.min(900, parts.join("").length * 2);
     setTimeout(function () {
@@ -270,7 +272,7 @@
     }, delay);
   }
   function renderChips(last) {
-    chips.innerHTML = suggestions(last).map(function (s) { return '<button type="button" data-q="' + esc(s[1]) + '">' + esc(s[0]) + "</button>"; }).join("");
+    chips.innerHTML = suggestions(last).map(function (s) { return '<button type="button" data-q="' + esc(s[1]) + '"><span aria-hidden="true">✦</span>' + esc(s[0]) + "</button>"; }).join("");
   }
   function ask(label, query) {
     var go = function () {
@@ -293,7 +295,7 @@
   fab.addEventListener("click", function () { panel.hidden ? open() : close(); });
   $("wisp-x").addEventListener("click", close);
   document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !panel.hidden) close(); });
-  chips.addEventListener("click", function (e) { var btn = e.target.closest("button"); if (btn) ask(btn.textContent, btn.dataset.q); });
+  chips.addEventListener("click", function (e) { var btn = e.target.closest("button"); if (btn) ask(btn.textContent.replace("✦", "").trim(), btn.dataset.q); });
   form.addEventListener("submit", function (e) {
     e.preventDefault();
     var v = input.value.trim(); if (!v) return;
