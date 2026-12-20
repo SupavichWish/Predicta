@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<!-- Served at /prototype (with or without a trailing slash): resolve css/, js/ and brand/ from here -->
+<base href="/prototype/">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Finance · RiskSync · Predicta Prototype</title>
+<meta name="description" content="RiskSync compares proposed uses of cash, such as promotions, inventory purchases and reinvestment, against your cash reserve. Prototype with simulated data.">
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="css/styles.css">
+<!-- Logos, favicon and product name come from brand/brand.js -->
+<script src="brand/brand.js"></script>
+<!-- Demo sign-in: sends visitors who are not signed in to login.html (see js/auth.js) -->
+<script src="js/auth.js" data-require-login></script>
+</head>
+<body>
+<!-- Short logo intro on the first visit of a session; filled in from brand/brand.js -->
+<div class="splash" id="splash" aria-hidden="true" hidden></div>
+
+<div class="glow glow-a" aria-hidden="true"></div>
+<div class="glow glow-b" aria-hidden="true"></div>
+<div class="glow glow-c" aria-hidden="true"></div>
+
+<header class="topbar">
+  <div class="wrap topbar-in">
+    <a class="brand" id="brand" href="/prototype" aria-label="Predicta prototype home"></a>
+    <span class="topbar-right">
+      <span class="by" id="by"></span>
+      <span class="sim-badge" title="All numbers on this page are generated for the demo">
+        <span class="dot" aria-hidden="true"></span>Simulated data
+      </span>
+      <span id="account"></span>
+    </span>
+  </div>
+  <div class="topbar-line" aria-hidden="true"></div>
+</header>
+<nav class="subnav" aria-label="Prototype sections">
+  <div class="wrap subnav-in">
+    <a href="/prototype" data-page="home">Home</a>
+    <a href="marketing.html" data-page="marketing">Marketing</a>
+    <a href="finance.html" data-page="finance">Finance · RiskSync</a>
+    <a href="security.html" data-page="security">Cybersecurity</a>
+  </div>
+</nav>
+
+<main>
+<!-- RiskSync: compare proposed uses of cash against the minimum reserve (js/risksync.js) -->
+<div class="wrap page-head" data-reveal>
+  <span class="eyebrow">Finance · RiskSync</span>
+  <h1>Can the business afford it?</h1>
+  <p class="muted">RiskSync compares proposed uses of cash (inventory purchases, promotions and reinvestment) against what you hold, what's due in and out, and the reserve you want to keep.</p>
+</div>
+
+<section class="wrap rs-wrap" id="risksync" aria-labelledby="rs-title">
+  <p class="handoff" id="rs-handoff" hidden></p>
+  <div class="card rs-card" data-reveal>
+    <div class="rs-top">
+      <div>
+        <h2 id="rs-title">RiskSync · Decision comparison</h2>
+        <p class="muted small">Illustrative electronics retailer — simulated data</p>
+      </div>
+      <span class="sim-badge small"><span class="dot" aria-hidden="true"></span>Simulated data</span>
+    </div>
+    <div class="rs-figures" id="rs-figures"></div>
+    <div class="rs-controls">
+      <div class="rs-control">
+        <span class="control-label" id="payout-label">Payout status</span>
+        <div class="seg" id="payout" role="group" aria-labelledby="payout-label"></div>
+      </div>
+      <div class="rs-control rs-slider">
+        <div class="rs-slider-head"><label class="control-label" for="reserve">Minimum cash reserve</label><b id="reserve-out"></b></div>
+        <input type="range" id="reserve" min="0" step="500">
+      </div>
+    </div>
+    <ol class="rs-options" id="rs-options"></ol>
+    <div class="rs-insight" aria-live="polite">
+      <h3>RiskSync insight</h3>
+      <p id="rs-insight"></p>
+      <p class="rs-link" id="rs-link" hidden><a href="security.html">Why is the payout delayed? See Cybersecurity →</a></p>
+    </div>
+  </div>
+</section>
+
+<!-- Demand behind each use of cash: the original trend dashboard (js/finance-trends.js) -->
+<section class="trends-section" aria-labelledby="trends-title">
+  <div class="wrap page-head sub" data-reveal>
+    <span class="eyebrow">Demand behind the spend</span>
+    <h2 id="trends-title">Which stock and promotions will pay back?</h2>
+    <p class="muted">Before buying inventory or running a promotion, check where demand is heading. Pick a trend for its 60-day history, a 7, 14 or 30-day forecast, and three moves sized to your budget.</p>
+  </div>
+<div class="controls trends-controls">
+  <div class="wrap controls-in">
+    <p class="controls-lede">Tell us about your business and we'll tailor the suggested actions.</p>
+    <div class="control">
+      <label for="biz">Business type</label>
+      <select id="biz"></select>
+    </div>
+    <div class="control">
+      <span class="control-label" id="budget-label">Budget</span>
+      <div class="seg" id="budget" role="group" aria-labelledby="budget-label"></div>
+    </div>
+  </div>
+</div>
+
+<div class="wrap layout">
+  <section class="list-col" aria-labelledby="list-title">
+    <div class="col-head">
+      <h2 class="h1-like" id="list-title">Trends <span>to watch</span></h2>
+      <p class="muted" id="list-sub">Six electronics trends across graphics cards, AI hardware, gaming, storage and resale. Pick one to see the detail.</p>
+    </div>
+    <ul class="trend-list" id="trend-list"></ul>
+    <div class="legend-status" aria-label="Status key">
+      <span><i class="st st-rising"></i>Rising: up 8%+ in two weeks</span>
+      <span><i class="st st-peak"></i>At Peak: near its high, climb has stopped</span>
+      <span><i class="st st-steady"></i>Steady: little change</span>
+      <span><i class="st st-cooling"></i>Cooling: falling or well off its peak</span>
+    </div>
+  </section>
+
+  <article class="detail" id="detail" aria-live="polite" tabindex="-1">
+    <header class="detail-head">
+      <div class="detail-meta"><span class="cat" id="d-cat"></span><span class="status" id="d-status"></span></div>
+      <h2 id="d-name"></h2>
+      <p class="detail-desc" id="d-desc"></p>
+      <p class="detail-reason" id="d-reason"></p>
+    </header>
+
+    <section class="q" aria-labelledby="q1">
+      <h3 id="q1"><span class="qn">1</span>What has happened so far?</h3>
+      <div class="stats" id="d-stats"></div>
+      <p class="prose" id="d-history"></p>
+    </section>
+
+    <section class="q" aria-labelledby="q2">
+      <div class="q-head">
+        <h3 id="q2"><span class="qn">2</span>Where is it likely to go?</h3>
+        <div class="seg" id="horizon" role="group" aria-label="Forecast horizon"></div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-top">
+          <span class="chart-title" id="chart-title">Search interest (index 0–100)</span>
+          <span class="sim-badge small"><span class="dot" aria-hidden="true"></span>Simulated data</span>
+        </div>
+        <div class="chart-wrap" id="chart-wrap">
+          <svg class="chart" id="chart" role="img" aria-labelledby="chart-desc"><desc id="chart-desc"></desc></svg>
+          <div class="tip" id="tip" hidden></div>
+        </div>
+        <div class="chart-legend">
+          <span><i class="lg lg-hist"></i>Last 60 days</span>
+          <span><i class="lg lg-fc"></i>Forecast</span>
+          <span><i class="lg lg-band"></i>Illustrative range</span>
+          <span><i class="lg lg-now"></i>Forecast starts (today)</span>
+        </div>
+      </div>
+      <div class="fc-summary" id="fc-summary"></div>
+      <p class="prose" id="fc-explain"></p>
+    </section>
+
+    <section class="q" aria-labelledby="q3">
+      <h3 id="q3"><span class="qn">3</span>What can I do about it this week?</h3>
+      <p class="muted rec-context" id="rec-context"></p>
+      <ol class="recs" id="recs"></ol>
+    </section>
+  </article>
+</div>
+
+</section>
+</main>
+
+<!-- Maker band: deep purple, because the Nexora logo is light-coloured -->
+<section class="maker scroll-reveal" aria-labelledby="maker-title">
+  <div class="maker-orbs" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  <div class="wrap maker-in">
+    <img class="maker-logo" id="maker-logo" alt="">
+    <div class="maker-copy">
+      <span class="maker-eyebrow">Built by</span>
+      <h2 id="maker-title"></h2>
+      <p>Predicta connects marketing, finance and cybersecurity signals so a small retailer can see what to do next, what it can afford, and what could put its cash at risk.</p>
+    </div>
+  </div>
+</section>
+
+<footer class="foot">
+  <div class="wrap foot-in">
+    <span class="foot-brand" id="foot-brand"></span>
+    <p>Prototype. All trends, numbers and forecasts are simulated for demonstration and are calculated in your browser; nothing is sent anywhere.</p>
+  </div>
+</footer>
+
+<script src="js/shell.js"></script>
+<script src="js/biz-data.js"></script>
+<script src="js/risksync.js"></script>
+<script src="js/data.js"></script>
+<script src="js/model.js"></script>
+<script src="js/finance-trends.js"></script>
+</body>
+</html>

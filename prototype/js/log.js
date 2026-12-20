@@ -5,8 +5,6 @@
   var $ = function (id) { return document.getElementById(id); };
   var esc = A.esc, filter = "all";
 
-  A.addIcons();
-  $("brand").innerHTML = A.logoHTML();
 
   function fmtTime(iso) {
     var d = new Date(iso);

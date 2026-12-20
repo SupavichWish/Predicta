@@ -18,7 +18,12 @@
   var LOG_LIMIT = 200;           // newest events kept in the log
 
   var K_SESSION = "predicta-session", K_LOG = "predicta-login-log", K_LOCK = "predicta-lock";
-  var NEXT_PAGES = { dashboard: "/prototype", log: "log.html" }; // only these, so ?next= can't send people elsewhere
+  // Only these, so ?next= can't send people elsewhere
+  var NEXT_PAGES = { dashboard: "/prototype", marketing: "marketing.html", finance: "finance.html", security: "security.html", log: "log.html" };
+  function pageKey() {
+    var m = location.pathname.match(/(marketing|finance|security|log)\.html$/);
+    return m ? m[1] : "dashboard";
+  }
 
   /* ---------- storage that never throws (private mode, blocked storage) ---------- */
   function read(store, key) { try { return JSON.parse(store.getItem(key)); } catch (e) { return null; } }
@@ -151,7 +156,6 @@
   function mountAccount() {
     var host = document.getElementById("account"), s = getSession();
     if (!host || !s) return;
-    var onLog = /log\.html$/.test(location.pathname);
     host.className = "account";
     host.innerHTML =
       '<button type="button" class="account-btn" aria-haspopup="true" aria-expanded="false" aria-controls="account-menu">' +
@@ -161,7 +165,9 @@
       "</button>" +
       '<div class="account-menu" id="account-menu" hidden>' +
         '<div class="account-who"><b>' + esc(s.name) + "</b><span>Signed in as " + esc(s.user) + "</span></div>" +
-        (onLog ? '<a href="/prototype">Dashboard</a>' : '<a href="log.html">Login log</a>') +
+        '<a href="/prototype">Home</a>' +
+        '<a href="security.html">Cybersecurity</a>' +
+        '<a href="log.html">Login log</a>' +
         '<button type="button" data-signout>Sign out</button>' +
       "</div>";
     var btn = host.querySelector(".account-btn"), menu = host.querySelector(".account-menu");
@@ -188,7 +194,7 @@
   /* ---------- gate: runs before the page draws ---------- */
   var me = document.currentScript, gated = !!(me && me.hasAttribute("data-require-login"));
   function toLogin() {
-    location.replace("login.html?next=" + (/log\.html$/.test(location.pathname) ? "log" : "dashboard"));
+    location.replace("login.html?next=" + pageKey());
     document.documentElement.style.visibility = "hidden"; // no flash of the page while leaving
   }
   if (gated && !getSession()) { toLogin(); return; }

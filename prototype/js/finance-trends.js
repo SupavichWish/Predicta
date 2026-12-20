@@ -1,7 +1,7 @@
-/* Predicta prototype UI: renders the dashboard, wires up the controls, and runs the animations. */
+/* Predicta prototype, Finance page: demand trends, forecast and suggested moves (the original dashboard). */
 (function () {
   "use strict";
-  var D = window.TS_DATA, M = window.TS_MODEL, U = M.util, BRAND = window.TS_BRAND || { name: "Predicta" };
+  var D = window.TS_DATA, M = window.TS_MODEL, U = M.util;
   var NS = "http://www.w3.org/2000/svg";
   var HORIZONS = [7, 14, 30];
   var STATUS_CLASS = { "Rising": "rising", "At Peak": "peak", "Steady": "steady", "Cooling": "cooling" };
@@ -21,87 +21,11 @@
   function arrow(x) { return x > 0.02 ? "▲" : x < -0.02 ? "▼" : "■"; }
   function restartAnim(el, cls) { el.classList.remove(cls); void el.getBoundingClientRect(); el.classList.add(cls); }
 
-  /* ---------- animated numbers ----------
-     Tweens every number inside a piece of text ("+228%", "66–74", "1,204") from its old value to the new one. */
-  var NUM_RE = /\d[\d,]*(?:\.\d+)?/g;
-  function countTo(el, text, from) {
-    var target = String(text), oldText = from != null ? String(from) : el.dataset.val || target.replace(NUM_RE, "0");
-    el.dataset.val = target;
-    if (!introOver) { el.textContent = oldText; afterIntro(function () { countTo(el, target, oldText); }); return; }
-    var to = target.match(NUM_RE), was = oldText.match(NUM_RE);
-    if (reduceMotion.matches || !to || !was || to.length !== was.length) { el.textContent = target; return; }
-    var a = was.map(function (s) { return +s.replace(/,/g, ""); }), b = to.map(function (s) { return +s.replace(/,/g, ""); });
-    var start = performance.now(), dur = 750, id = (el._tween = (el._tween || 0) + 1);
-    (function frame(now) {
-      if (el._tween !== id) return;
-      var p = Math.min(1, (now - start) / dur), e = 1 - Math.pow(1 - p, 3), k = 0;
-      el.textContent = target.replace(NUM_RE, function (s) {
-        var v = a[k] + (b[k] - a[k]) * e, dec = (s.split(".")[1] || "").length; k++;
-        var out = dec ? v.toFixed(dec) : String(Math.round(v));
-        return s.indexOf(",") >= 0 ? Number(out).toLocaleString("en-US") : out;
-      });
-      if (p < 1) requestAnimationFrame(frame); else el.textContent = target;
-    })(start);
-  }
-
-  /* ---------- branding (from brand/brand.js) ---------- */
-  function logoHTML() {
-    return (BRAND.mark ? '<img class="mark" src="' + esc(BRAND.mark) + '" alt="">' : "") +
-      (BRAND.wordmark ? '<img class="wordmark" src="' + esc(BRAND.wordmark) + '" alt="' + esc(BRAND.name) + '">'
-                      : '<span class="name">' + esc(BRAND.name) + "</span>");
-  }
-  function applyBrand() {
-    var a = $("brand"), co = BRAND.company;
-    a.innerHTML = logoHTML();
-    a.setAttribute("aria-label", BRAND.name + " prototype home");
-    $("foot-brand").innerHTML = logoHTML();
-    if (co) {
-      $("by").innerHTML = "by <b>" + esc(co.name) + "</b>";
-      $("maker-title").textContent = "A product of " + co.name;
-      var logo = $("maker-logo");
-      if (co.logo) { logo.src = co.logo; logo.alt = co.name; } else logo.remove();
-    }
-    [["icon", BRAND.icon], ["apple-touch-icon", BRAND.appleIcon || BRAND.icon]].forEach(function (pair) {
-      if (!pair[1]) return;
-      var l = document.createElement("link"); l.rel = pair[0]; l.href = pair[1]; document.head.appendChild(l);
-    });
-  }
-
-  /* ---------- logo intro: once per browser session, skipped for reduced motion ---------- */
-  var introDone = [], introOver = true;
-  function afterIntro(fn) { if (introOver) fn(); else introDone.push(fn); }
-  function runIntro() {
-    var seen = false;
-    try { seen = sessionStorage.getItem("predicta-intro") === "1"; sessionStorage.setItem("predicta-intro", "1"); } catch (e) { /* storage blocked: just show it */ }
-    if (seen || reduceMotion.matches || !BRAND.mark) return;
-    introOver = false;
-    var sp = $("splash"), co = BRAND.company;
-    sp.innerHTML = '<div class="splash-in"><div class="splash-logo">' + logoHTML() + "</div>" +
-      (co ? '<div class="by-line">by <b>' + esc(co.name) + "</b></div>" : "") + '<div class="bar"><i></i></div></div>';
-    sp.hidden = false;
-    document.body.classList.add("intro");
-    var finish = function () {
-      if (introOver) return;
-      introOver = true;
-      sp.classList.add("out");
-      document.body.classList.remove("intro");
-      introDone.splice(0).forEach(function (fn) { fn(); });
-      setTimeout(function () { sp.hidden = true; sp.innerHTML = ""; }, 700);
-    };
-    sp.addEventListener("click", finish);
-    setTimeout(finish, 1900);
-  }
+  /* Logos, the logo intro, counting numbers and segmented buttons come from js/shell.js */
+  var S = window.TS_SHELL, countTo = S.countTo, afterIntro = S.afterIntro, segButtons = S.segButtons, moveIndicator = S.moveIndicator;
 
   /* ---------- scroll reveal, card tilt, ripples ---------- */
-  function initReveal() {
-    var els = Array.prototype.slice.call(document.querySelectorAll(".q, .maker"));
-    els.forEach(function (e) { e.classList.add("scroll-reveal"); });
-    if (!("IntersectionObserver" in window) || reduceMotion.matches) { els.forEach(function (e) { e.classList.add("in"); }); return; }
-    var io = new IntersectionObserver(function (entries) {
-      entries.forEach(function (en) { if (en.isIntersecting) { en.target.classList.add("in"); io.unobserve(en.target); } });
-    }, { threshold: 0.12, rootMargin: "0px 0px -40px 0px" });
-    afterIntro(function () { els.forEach(function (e) { io.observe(e); }); });
-  }
+  function initReveal() { S.reveal(".trends-section .q"); }
   function initTilt() {
     var list = $("trend-list");
     list.addEventListener("pointermove", function (e) {
@@ -116,43 +40,7 @@
       if (card && !card.contains(e.relatedTarget)) { card.style.removeProperty("--rx"); card.style.removeProperty("--ry"); }
     });
   }
-  function initRipples() {
-    document.addEventListener("pointerdown", function (e) {
-      if (reduceMotion.matches) return;
-      var host = e.target.closest(".trend, .seg button"); if (!host) return;
-      var r = host.getBoundingClientRect(), size = Math.max(r.width, r.height) * 2, dot = document.createElement("span");
-      dot.className = "ripple";
-      dot.style.cssText = "width:" + size + "px;height:" + size + "px;left:" + (e.clientX - r.left - size / 2) + "px;top:" + (e.clientY - r.top - size / 2) + "px";
-      host.appendChild(dot);
-      setTimeout(function () { dot.remove(); }, 700);
-    });
-  }
-
   /* ---------- controls (segmented buttons with a sliding pill) ---------- */
-  function moveIndicator(container) {
-    var ind = container.querySelector(".seg-ind"), on = container.querySelector('button[aria-pressed="true"]');
-    if (!ind || !on) return;
-    ind.style.width = on.offsetWidth + "px";
-    ind.style.transform = "translateX(" + on.offsetLeft + "px)";
-  }
-  function segButtons(container, options, selected, onPick) {
-    container.innerHTML = '<span class="seg-ind" aria-hidden="true"></span>';
-    options.forEach(function (o) {
-      var b = document.createElement("button");
-      b.type = "button"; b.dataset.value = o.value;
-      b.innerHTML = esc(o.label) + (o.hint ? "<small>" + esc(o.hint) + "</small>" : "");
-      b.setAttribute("aria-pressed", String(o.value === selected));
-      b.addEventListener("click", function () {
-        if (b.getAttribute("aria-pressed") === "true") return;
-        Array.prototype.forEach.call(container.querySelectorAll("button"), function (c) { c.setAttribute("aria-pressed", String(c === b)); });
-        moveIndicator(container);
-        onPick(o.value);
-      });
-      container.appendChild(b);
-    });
-    requestAnimationFrame(function () { moveIndicator(container); });
-  }
-
   function initControls() {
     var sel = $("biz");
     sel.innerHTML = D.businessTypes.map(function (b) { return '<option value="' + b.id + '">' + esc(b.label) + "</option>"; }).join("");
@@ -398,14 +286,11 @@
   }
 
   /* ---------- start ---------- */
-  applyBrand();
-  runIntro();
   initControls();
   renderList();
   renderDetail(false);
   initReveal();
   initTilt();
-  initRipples();
 
   var wrap = $("chart-wrap");
   wrap.addEventListener("pointermove", onPointer);
@@ -419,7 +304,6 @@
       raf = requestAnimationFrame(function () { hideTip(); drawChart(current(), M.forecast(current().sim.search, state.horizon), "none"); });
     }).observe(wrap);
   }
-  window.addEventListener("resize", function () { moveIndicator($("budget")); moveIndicator($("horizon")); });
 
   // Small hook for automated checks in the preview; not used by the page itself.
   window.TS_APP = { state: state, selectTrend: selectTrend };

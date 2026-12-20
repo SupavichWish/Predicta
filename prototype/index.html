@@ -6,121 +6,90 @@
 <base href="/prototype/">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Predicta Prototype</title>
-<meta name="description" content="Spot emerging online trends, see where they're heading, and get practical next steps for your small business. Prototype with simulated data.">
+<meta name="description" content="Predicta brings marketing, finance and cybersecurity signals together for small electronics retailers. Prototype with simulated data.">
 <meta name="robots" content="noindex">
 <link rel="stylesheet" href="css/styles.css">
-<!-- Logos, favicon and product name come from brand/brand.js -->
 <script src="brand/brand.js"></script>
-<!-- Demo sign-in: sends visitors who are not signed in to login.html (see js/auth.js) -->
 <script src="js/auth.js" data-require-login></script>
 </head>
 <body>
-<!-- Short logo intro on the first visit of a session; filled in from brand/brand.js -->
 <div class="splash" id="splash" aria-hidden="true" hidden></div>
-
 <div class="glow glow-a" aria-hidden="true"></div>
 <div class="glow glow-b" aria-hidden="true"></div>
 <div class="glow glow-c" aria-hidden="true"></div>
 
 <header class="topbar">
   <div class="wrap topbar-in">
-    <a class="brand" id="brand" href="./" aria-label="Predicta prototype home"></a>
+    <a class="brand" id="brand" href="/prototype" aria-label="Predicta prototype home"></a>
     <span class="topbar-right">
       <span class="by" id="by"></span>
-      <span class="sim-badge" title="All numbers on this page are generated for the demo">
-        <span class="dot" aria-hidden="true"></span>Simulated data
-      </span>
+      <span class="sim-badge" title="All numbers on this page are generated for the demo"><span class="dot" aria-hidden="true"></span>Simulated data</span>
       <span id="account"></span>
     </span>
   </div>
   <div class="topbar-line" aria-hidden="true"></div>
 </header>
-
-<div class="controls">
-  <div class="wrap controls-in">
-    <p class="controls-lede">Tell us about your business and we'll tailor the suggested actions.</p>
-    <div class="control">
-      <label for="biz">Business type</label>
-      <select id="biz"></select>
-    </div>
-    <div class="control">
-      <span class="control-label" id="budget-label">Budget</span>
-      <div class="seg" id="budget" role="group" aria-labelledby="budget-label"></div>
-    </div>
+<nav class="subnav" aria-label="Prototype sections">
+  <div class="wrap subnav-in">
+    <a href="/prototype" data-page="home">Home</a>
+    <a href="marketing.html" data-page="marketing">Marketing</a>
+    <a href="finance.html" data-page="finance">Finance · RiskSync</a>
+    <a href="security.html" data-page="security">Cybersecurity</a>
   </div>
-</div>
+</nav>
 
-<main class="wrap layout">
-  <section class="list-col" aria-labelledby="list-title">
-    <div class="col-head">
-      <h1 id="list-title">Trends <span>to watch</span></h1>
-      <p class="muted" id="list-sub">Six electronics trends across graphics cards, AI hardware, gaming, storage and resale. Pick one to see the detail.</p>
-    </div>
-    <ul class="trend-list" id="trend-list"></ul>
-    <div class="legend-status" aria-label="Status key">
-      <span><i class="st st-rising"></i>Rising: up 8%+ in two weeks</span>
-      <span><i class="st st-peak"></i>At Peak: near its high, climb has stopped</span>
-      <span><i class="st st-steady"></i>Steady: little change</span>
-      <span><i class="st st-cooling"></i>Cooling: falling or well off its peak</span>
-    </div>
-  </section>
+<main>
+<section class="wrap hero" aria-labelledby="hero-title">
+  <span class="eyebrow" id="hello">Good morning</span>
+  <h1 id="hero-title">One view of what to <span class="grad">promote</span>, what you can <span class="grad">afford</span>, and what could put your cash <span class="grad">at risk</span>.</h1>
+  <p class="muted">Predicta joins marketing, finance and cybersecurity signals for an illustrative electronics retailer. Start with today's headlines, or open a section.</p>
+</section>
 
-  <article class="detail" id="detail" aria-live="polite" tabindex="-1">
-    <header class="detail-head">
-      <div class="detail-meta"><span class="cat" id="d-cat"></span><span class="status" id="d-status"></span></div>
-      <h2 id="d-name"></h2>
-      <p class="detail-desc" id="d-desc"></p>
-      <p class="detail-reason" id="d-reason"></p>
-    </header>
+<section class="wrap modules" aria-label="Sections">
+  <a class="module-card m-marketing" href="marketing.html" style="--i:0">
+    <span class="m-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24"><path d="M4 10v4a1 1 0 0 0 1 1h2l5 4V5L7 9H5a1 1 0 0 0-1 1Z M16 9a4 4 0 0 1 0 6 M18.5 6.5a7.5 7.5 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+    <span class="m-name">Marketing</span>
+    <span class="m-head" id="h-mkt"></span>
+    <span class="m-sub muted" id="h-mkt-sub"></span>
+    <span class="m-go">Open Marketing →</span>
+  </a>
+  <a class="module-card m-finance" href="finance.html" style="--i:1">
+    <span class="m-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24"><path d="M4 19h16 M6 16V11 M10 16V7 M14 16v-6 M18 16V5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span>
+    <span class="m-name">Finance · RiskSync</span>
+    <span class="m-head" id="h-fin"></span>
+    <span class="m-sub muted" id="h-fin-sub"></span>
+    <span class="m-go">Open Finance →</span>
+  </a>
+  <a class="module-card m-security" href="security.html" style="--i:2">
+    <span class="m-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24"><path d="M12 2.5 4.5 5.5v6c0 4.6 3.1 8.6 7.5 10 4.4-1.4 7.5-5.4 7.5-10v-6L12 2.5Z M12 7.5v6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/><circle cx="12" cy="16.6" r="1.2" fill="currentColor"/></svg></span>
+    <span class="m-name">Cybersecurity</span>
+    <span class="m-head" id="h-sec"></span>
+    <span class="m-sub muted" id="h-sec-sub"></span>
+    <span class="m-go">Open Cybersecurity →</span>
+  </a>
+</section>
 
-    <section class="q" aria-labelledby="q1">
-      <h3 id="q1"><span class="qn">1</span>What has happened so far?</h3>
-      <div class="stats" id="d-stats"></div>
-      <p class="prose" id="d-history"></p>
-    </section>
-
-    <section class="q" aria-labelledby="q2">
-      <div class="q-head">
-        <h3 id="q2"><span class="qn">2</span>Where is it likely to go?</h3>
-        <div class="seg" id="horizon" role="group" aria-label="Forecast horizon"></div>
-      </div>
-      <div class="chart-card">
-        <div class="chart-top">
-          <span class="chart-title" id="chart-title">Search interest (index 0–100)</span>
-          <span class="sim-badge small"><span class="dot" aria-hidden="true"></span>Simulated data</span>
-        </div>
-        <div class="chart-wrap" id="chart-wrap">
-          <svg class="chart" id="chart" role="img" aria-labelledby="chart-desc"><desc id="chart-desc"></desc></svg>
-          <div class="tip" id="tip" hidden></div>
-        </div>
-        <div class="chart-legend">
-          <span><i class="lg lg-hist"></i>Last 60 days</span>
-          <span><i class="lg lg-fc"></i>Forecast</span>
-          <span><i class="lg lg-band"></i>Illustrative range</span>
-          <span><i class="lg lg-now"></i>Forecast starts (today)</span>
-        </div>
-      </div>
-      <div class="fc-summary" id="fc-summary"></div>
-      <p class="prose" id="fc-explain"></p>
-    </section>
-
-    <section class="q" aria-labelledby="q3">
-      <h3 id="q3"><span class="qn">3</span>What can I do about it this week?</h3>
-      <p class="muted rec-context" id="rec-context"></p>
-      <ol class="recs" id="recs"></ol>
-    </section>
-  </article>
+<section class="wrap block" aria-labelledby="flow-title" data-reveal>
+  <div class="block-head"><div>
+    <h2 id="flow-title">How the three sections connect</h2>
+    <p class="muted">A decision in one section is checked in the next.</p>
+  </div></div>
+  <ol class="flow">
+    <li><span class="qn">1</span><div><b>Marketing recommends a campaign</b><span class="muted small">Next-gen graphics card launch: ฿3,000, 7-day test.</span></div></li>
+    <li><span class="qn">2</span><div><b>RiskSync checks the cash</b><span class="muted small">Does it still leave the ฿9,000 minimum reserve?</span></div></li>
+    <li><span class="qn">3</span><div><b>Cybersecurity protects the payout</b><span class="muted small">A ฿12,400 payout at risk changes what you can afford.</span></div></li>
+  </ol>
+</section>
 </main>
 
-<!-- Maker band: deep purple, because the Nexora logo is light-coloured -->
-<section class="maker scroll-reveal" aria-labelledby="maker-title">
+<section class="maker" aria-labelledby="maker-title">
   <div class="maker-orbs" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
   <div class="wrap maker-in">
     <img class="maker-logo" id="maker-logo" alt="">
     <div class="maker-copy">
       <span class="maker-eyebrow">Built by</span>
       <h2 id="maker-title"></h2>
-      <p>This prototype shows how Predicta turns online signals into a forecast and a short list of moves for the week.</p>
+      <p>Predicta connects marketing, finance and cybersecurity signals so a small retailer can see what to do next, what it can afford, and what could put its cash at risk.</p>
     </div>
   </div>
 </section>
@@ -128,12 +97,12 @@
 <footer class="foot">
   <div class="wrap foot-in">
     <span class="foot-brand" id="foot-brand"></span>
-    <p>Prototype. All trends, numbers and forecasts are simulated for demonstration and are calculated in your browser; nothing is sent anywhere.</p>
+    <p>Prototype. All numbers are simulated for demonstration and calculated in your browser; nothing is sent anywhere.</p>
   </div>
 </footer>
 
-<script src="js/data.js"></script>
-<script src="js/model.js"></script>
-<script src="js/app.js"></script>
+<script src="js/shell.js"></script>
+<script src="js/biz-data.js"></script>
+<script src="js/home.js"></script>
 </body>
 </html>

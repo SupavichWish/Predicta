@@ -16,14 +16,22 @@
 
 <header class="topbar">
   <div class="wrap topbar-in">
-    <a class="brand" id="brand" href="/prototype" aria-label="Predicta prototype dashboard"></a>
+    <a class="brand" id="brand" href="/prototype" aria-label="Predicta prototype home"></a>
     <span class="topbar-right">
-      <a class="back-link" href="/prototype">← Dashboard</a>
+      <a class="back-link" href="security.html">← Cybersecurity</a>
       <span id="account"></span>
     </span>
   </div>
   <div class="topbar-line" aria-hidden="true"></div>
 </header>
+<nav class="subnav" aria-label="Prototype sections">
+  <div class="wrap subnav-in">
+    <a href="/prototype" data-page="home">Home</a>
+    <a href="marketing.html" data-page="marketing">Marketing</a>
+    <a href="finance.html" data-page="finance">Finance · RiskSync</a>
+    <a href="security.html" data-page="security">Cybersecurity</a>
+  </div>
+</nav>
 
 <main class="wrap log-page">
   <div class="log-head">
@@ -60,6 +68,7 @@
   <p class="demo-note">Demo log: kept in this browser only (the newest 200 events). Passwords are never recorded, only the username that was typed.</p>
 </main>
 
+<script src="js/shell.js"></script>
 <script src="js/log.js"></script>
 </body>
 </html>
