@@ -92,6 +92,7 @@
 
   function selectTrend(id, fromClick) {
     state.trendId = id;
+    setTimeout(function () { document.dispatchEvent(new CustomEvent("trend:change")); }, 0);
     Array.prototype.forEach.call(document.querySelectorAll(".trend"), function (b) { b.setAttribute("aria-pressed", String(b.dataset.id === id)); });
     renderDetail(true);
     if (fromClick && window.matchMedia("(max-width: 999px)").matches) {
@@ -306,5 +307,11 @@
   }
 
   // Small hook for automated checks in the preview; not used by the page itself.
-  window.TS_APP = { state: state, selectTrend: selectTrend };
+  // Read by Wisp (js/wisp.js) to talk about the trend on screen
+  function snapshot() {
+    var it = current(), fc = M.forecast(it.sim.search, state.horizon);
+    return { name: it.trend.name, status: it.status, horizon: state.horizon, now: Math.round(fc.level), end: Math.round(fc.end),
+             lo: Math.round(fc.endLo), hi: Math.round(fc.endHi), change: fc.change, biz: bizObj().label, budget: budgetObj().label + " (" + budgetObj().hint + ")" };
+  }
+  window.TS_APP = { state: state, selectTrend: selectTrend, snapshot: snapshot };
 })();

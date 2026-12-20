@@ -55,7 +55,8 @@
           '<div><span class="k">Projected closing cash</span><b class="close"></b></div></div>' +
           '<div class="rs-bar" aria-hidden="true"><i class="fill"></i><i class="reserve-mark"></i></div>' +
           '<p class="rs-note">Potential future revenue: <b>' + baht(o.futureRevenue) + "</b> — not included in available cash.</p>" +
-          '<p class="rs-why muted">' + esc(o.note) + "</p></li>";
+          '<p class="rs-why muted">' + esc(o.note) + "</p>" +
+          '<button type="button" class="ask-wisp" data-ask="opt:' + o.id + '">Ask Wisp about this option</button></li>';
       }).join("");
     }
     C.options.forEach(function (o) {
@@ -103,7 +104,11 @@
     S.restartAnim($("rs-insight").parentNode, "bump");
   }
 
-  function render(first) { renderFigures(); renderOptions(first); }
+  function render(first) {
+    renderFigures(); renderOptions(first);
+    // Tell Wisp (js/wisp.js) the numbers changed
+    if (!first) document.dispatchEvent(new CustomEvent("risksync:change"));
+  }
 
   // Payout status
   S.segButtons($("payout"), [{ value: "on", label: "On schedule" }, { value: "delayed", label: "Delayed payout" }],
