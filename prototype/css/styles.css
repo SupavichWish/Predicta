@@ -520,7 +520,7 @@ select:focus { border-color: var(--purple); box-shadow: 0 0 0 4px var(--accent-s
 .subnav a[aria-current="page"]::after { transform: scaleX(1); }
 
 /* ---------- Shared building blocks ---------- */
-.page-head { display: grid; gap: 8px; padding-block: 30px 6px; max-width: 860px; margin-left: 0; }
+.page-head { display: grid; gap: 8px; padding-block: 30px 6px; max-width: 860px; }
 .page-head.sub { padding-top: 44px; }
 .wrap.page-head { max-width: 1240px; }
 .page-head > * { max-width: 78ch; }
@@ -936,3 +936,44 @@ input[type="range"]:focus-visible { outline: 2px solid var(--purple); outline-of
 /* On wide screens, make room for the open Wisp panel so the controls stay usable */
 @media (min-width: 1180px) { body.wisp-open main { margin-right: 430px; transition: margin-right .4s var(--ease); } }
 .wisp-log { position: relative; }
+
+/* ============================================================
+   Alignment pass: one left edge, one content width, matched heights
+   ============================================================ */
+/* Every section heading sits on the same left edge as the cards under it */
+.page-head { padding-block: 34px 4px; }
+.block { padding-top: 36px; }
+.block-head { align-items: center; }
+.rs-wrap, .sec-grid { padding-top: 20px; }
+
+/* RiskSync spans the full content width, like the trend dashboard below it */
+.rs-card { max-width: none; gap: 22px; }
+@media (min-width: 900px) {
+  .rs-figures { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .rs-controls { grid-template-columns: auto minmax(0, 1fr); align-items: end; gap: 32px; }
+  .rs-options { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+  .rs-opt { grid-template-rows: auto auto auto 1fr auto; }
+}
+.rs-opt .ask-wisp { align-self: end; }
+.rs-insight { grid-template-columns: minmax(0, 1fr); }
+.rs-insight > * { max-width: 80ch; }
+
+/* Cybersecurity: the side column matches the alert card's height */
+
+
+/* Marketing: the two tables line up top and bottom */
+.two-col > .block { display: flex; flex-direction: column; }
+.two-col > .block > .table-card { flex: 1; display: flex; flex-direction: column; }
+.two-col .sources-bar { margin-top: auto; }
+@media (min-width: 1100px) { .two-col .block-head { min-height: 64px; } }
+
+/* Home: the three section cards keep their links on one line */
+.module-card { grid-template-rows: auto auto auto auto 1fr auto; }
+.m-go { align-self: end; }
+.flow li { align-items: center; }
+.side-card { align-content: start; }
+@media (min-width: 700px) {
+  .alloc-list { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px 14px; }
+  .alloc-list li { padding: 10px 12px; border-radius: 12px; background: var(--surface-2); }
+}
+.sub-line { display: block; margin-top: 2px; }

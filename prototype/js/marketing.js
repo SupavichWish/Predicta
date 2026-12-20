@@ -93,7 +93,7 @@
     var maxVis = Math.max.apply(null, pr.map(function (p) { return p.visits; }));
     $("product-body").innerHTML = pr.map(function (p, i) {
       var conv = p.orders / p.visits * 100;
-      return '<tr style="--i:' + i + '"><td data-label="Product"><b>' + esc(p.name) + "</b>" + (p.preorders ? '<span class="muted small block">' + p.preorders + " pre-orders</span>" : "") + "</td>" +
+      return '<tr style="--i:' + i + '"><td data-label="Product"><b>' + esc(p.name) + "</b>" + (p.preorders ? '<span class="muted small sub-line">' + p.preorders + " pre-orders</span>" : "") + "</td>" +
         '<td data-label="Page visits"><span class="cell-bar"><i style="--w:' + (p.visits / maxVis * 100).toFixed(0) + '%"></i></span>' + fmt(p.visits) + "</td>" +
         '<td data-label="Add to cart">' + fmt(p.carts) + "</td>" +
         '<td data-label="Orders">' + fmt(p.orders) + "</td>" +
